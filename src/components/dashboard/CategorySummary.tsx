@@ -4,12 +4,15 @@ import { useMemo } from "react";
 import { formatAmount } from "@/domain/money";
 import { EXPENSE_CATEGORIES, getCategoryById } from "@/domain/constants";
 import type { Transaction } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   transactions: Transaction[];
 };
 
 export function CategorySummary({ transactions }: Props) {
+  const { t } = useTranslation();
+
   // Aggregate spending per category from subcategory field
   const categorySums = useMemo(() => {
     const sums = new Map<string, number>();
@@ -44,16 +47,17 @@ export function CategorySummary({ transactions }: Props) {
     <section>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-caption font-semibold uppercase tracking-wider text-muted">
-          Wydatki w tym okresie
+          {t.categorySummary.title}
         </h2>
         <span className="font-mono text-caption tabular-nums text-muted">
-          {formatAmount(grandTotal)} zł
+          {formatAmount(grandTotal)} {t.common.zl}
         </span>
       </div>
 
       <div className="space-y-[1px] overflow-hidden rounded-xl bg-line">
         {categorySums.map(({ category, total }) => {
           const pct = grandTotal > 0 ? (total / grandTotal) * 100 : 0;
+          const catName = t.categories[category.id] ?? category.name;
 
           return (
             <div
@@ -71,10 +75,10 @@ export function CategorySummary({ transactions }: Props) {
                 {category.emoji}
               </span>
               <span className="relative z-10 min-w-0 flex-1 truncate text-sm text-text">
-                {category.name}
+                {catName}
               </span>
               <span className="relative z-10 shrink-0 font-mono text-caption tabular-nums text-text/80">
-                {formatAmount(total)} zł
+                {formatAmount(total)} {t.common.zl}
               </span>
             </div>
           );

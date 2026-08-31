@@ -145,4 +145,30 @@
 
 **Pełny raport:** `docs/ui-upgrade-report.md`
 
+## Internacjonalizacja (i18n) ✅
+
+**Zakres:** Dwujęzyczny interfejs (polski + angielski) — custom i18n bez zewnętrznych zależności, przełączanie języka w ustawieniach, README dwujęzyczne.
+
+**Co zrobione:**
+- `src/lib/i18n/types.ts` — kompletny typ `Translations` z ~500 kluczami (common, auth, dashboard, fixed, envelopes, impulse, transactions, expense, categories, stats, settings, onboarding, validation, format, defaults, landing, print, pinLock, online, nav, sheets, expensesList)
+- `src/lib/i18n/context.tsx` — React context (`LanguageProvider`), hook `useTranslation()`, funkcje `getTranslations()` i `getCurrentLanguage()` dla kodu poza Reactem, język w localStorage (`budzetLang`)
+- `src/lib/i18n/translations/pl.ts` — kompletny słownik polski
+- `src/lib/i18n/translations/en.ts` — kompletny słownik angielski
+- Przetłumaczone wszystkie komponenty UI (40+ plików):
+  - Auth: login, register, reset-password
+  - Dashboard: MainIndicator, PeriodHeader, FixedExpenses, EnvelopeTiles, ImpulseCounter, RecentTransactions, TransferTaskCard, CategorySummary
+  - Views: DashboardView, EnvelopesView, StatsView
+  - Stats: PeriodTab, TrendsTab, CategoriesTab
+  - Sheets: ExpenseSheet, AddEnvelopeSheet, AddFixedExpenseSheet, EditFixedExpenseSheet, DistributeFundsSheet, WithdrawalSheet, EnvelopeTransferSheet, ClosePeriodWizard
+  - Envelopes: EnvelopeCard, EnvelopeHistory
+  - Layout: AppShell, BottomNav, PinLock, OnlineIndicator, LoadingScreen
+  - Pages: landing (page.tsx), onboarding, settings, print, dashboard
+  - Utilities: format.ts, validation.ts
+- Przełącznik języka w ustawieniach (Settings)
+- `<html lang>` aktualizowany dynamicznie
+- README.md zaktualizowane do wersji dwujęzycznej (PL + EN)
+- Badge i18n dodany do README
+- Typecheck: 0 błędów
+- 0 nowych zależności
+
 ## Notatki między sesjami

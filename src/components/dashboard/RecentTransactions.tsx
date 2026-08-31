@@ -4,6 +4,8 @@ import { formatAmount } from "@/domain/money";
 import { formatDateShort } from "@/lib/format";
 import { getCategoryById } from "@/domain/constants";
 import type { Transaction, FixedExpenseDef, Envelope } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
+import type { Translations } from "@/lib/i18n";
 
 type Props = {
   transactions: Transaction[];
@@ -15,38 +17,40 @@ type Props = {
 function getLabel(
   tx: Transaction,
   defs: Map<string, FixedExpenseDef>,
-  envs: Map<string, Envelope>
+  envs: Map<string, Envelope>,
+  t: Translations
 ): string {
   switch (tx.kind) {
     case "income":
-      return "Przychód";
+      return t.transactions.incomeLabel;
     case "fixedExpense": {
       const def = tx.fixedExpenseDefId ? defs.get(tx.fixedExpenseDefId) : null;
-      return def?.name ?? "Wydatek stały";
+      return def?.name ?? t.transactions.fixedExpenseLabel;
     }
     case "envelopeExpense": {
       if (!tx.envelopeId) {
         if (tx.subcategory) {
           const cat = getCategoryById(tx.subcategory);
-          return `${cat.emoji} ${cat.name}`;
+          const catName = t.categories[cat.id] ?? cat.name;
+          return `${cat.emoji} ${catName}`;
         }
-        return "💳 Konto główne";
+        return t.transactions.mainAccount;
       }
       const env = envs.get(tx.envelopeId);
-      return env ? `${env.emoji} ${env.name}` : "Wydatek kopertowy";
+      return env ? `${env.emoji} ${env.name}` : t.transactions.envelopeExpense;
     }
     case "allocation": {
       const env = tx.envelopeId ? envs.get(tx.envelopeId) : null;
-      return env ? `→ ${env.emoji} ${env.name}` : "Alokacja";
+      return env ? `→ ${env.emoji} ${env.name}` : t.transactions.allocation;
     }
     case "envelopeTransfer":
-      return "Transfer między kopertami";
+      return t.transactions.envelopeTransfer;
     case "withdrawal": {
       const env = tx.envelopeId ? envs.get(tx.envelopeId) : null;
-      return env ? `← ${env.emoji} ${env.name}` : "Wyjęcie z koperty";
+      return env ? `← ${env.emoji} ${env.name}` : t.transactions.withdrawal;
     }
     case "adjustment":
-      return "Korekta";
+      return t.transactions.adjustment;
   }
 }
 
@@ -141,6 +145,7 @@ export function RecentTransactions({
   envelopes,
   onShowAll,
 }: Props) {
+  const { t } = useTranslation();
   const defMap = new Map(fixedExpenseDefs.map((d) => [d.id, d]));
   const envMap = new Map(envelopes.map((e) => [e.id, e]));
   const recent = transactions.slice(0, 5);
@@ -148,16 +153,16 @@ export function RecentTransactions({
   return (
     <section>
       <h2 className="mb-3 text-caption font-semibold uppercase tracking-wider text-muted">
-        Ostatnie transakcje
+        {t.transactions.recent}
       </h2>
 
       {recent.length === 0 ? (
         <div className="rounded-2xl bg-panel p-6 text-center">
           <p className="text-sm text-muted">
-            Brak transakcji w tym okresie.
+            {t.transactions.noTransactions}
           </p>
           <p className="mt-1 text-caption text-muted/60">
-            Dodaj pierwszą za pomocą przycisku +
+            {t.transactions.addFirstHint}
           </p>
         </div>
       ) : (
@@ -165,7 +170,7 @@ export function RecentTransactions({
           {recent.map((tx, i) => {
             const sign = getSign(tx.kind);
             const color = getColor(tx.kind);
-            const label = getLabel(tx, defMap, envMap);
+            const label = getLabel(tx, defMap, envMap, t);
 
             return (
               <div
@@ -191,7 +196,7 @@ export function RecentTransactions({
                   className={`shrink-0 font-mono text-sm font-medium tabular-nums ${color}`}
                 >
                   {sign}
-                  {formatAmount(tx.amount)} zł
+                  {formatAmount(tx.amount)} {t.common.zl}
                 </span>
               </div>
             );
@@ -204,7 +209,7 @@ export function RecentTransactions({
           onClick={onShowAll}
           className="mt-3 w-full text-center text-caption font-medium text-brass hover:text-text transition-colors"
         >
-          Zobacz wszystkie ({transactions.length})
+          {t.transactions.showAll.replace("{count}", String(transactions.length))}
         </button>
       )}
     </section>

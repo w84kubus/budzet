@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/lib/i18n";
+
 type NavItem = "dashboard" | "expenses" | "envelopes" | "stats";
 
 type Props = {
@@ -43,14 +45,15 @@ function NavIcon({ item, isActive }: { item: NavItem; isActive: boolean }) {
   }
 }
 
-const labels: Record<NavItem, string> = {
-  dashboard: "Pulpit",
-  expenses: "Wydatki",
-  envelopes: "Koperty",
-  stats: "Statystyki",
-};
-
 export function BottomNav({ active, onNavigate, onFab }: Props) {
+  const { t } = useTranslation();
+
+  const labels: Record<NavItem, string> = {
+    dashboard: t.nav.dashboard,
+    expenses: t.nav.expenses,
+    envelopes: t.nav.envelopes,
+    stats: t.nav.stats,
+  };
   const items: NavItem[] = ["dashboard", "expenses", "envelopes", "stats"];
 
   return (

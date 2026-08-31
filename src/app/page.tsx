@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { useTranslation } from "@/lib/i18n";
 
 function PurpleGlow({ className }: { className?: string }) {
   return (
@@ -30,7 +33,7 @@ function FeatureCard({
   );
 }
 
-function PhoneMockup() {
+function PhoneMockup({ t }: { t: ReturnType<typeof useTranslation>["t"] }) {
   return (
     <div className="relative mx-auto w-[280px] md:w-[300px]">
       {/* Phone frame */}
@@ -50,13 +53,13 @@ function PhoneMockup() {
 
           {/* Main card */}
           <div className="rounded-xl bg-panel p-4">
-            <p className="mb-0.5 text-[9px] uppercase tracking-wider text-muted">Wolne środki</p>
+            <p className="mb-0.5 text-[9px] uppercase tracking-wider text-muted">{t.landing.phoneMockup.freeFunds}</p>
             <p className="font-display text-[28px] font-bold leading-none tracking-tight text-white">
               1 360,14
-              <span className="ml-1 text-[14px] font-medium text-white/40">zł</span>
+              <span className="ml-1 text-[14px] font-medium text-white/40">{t.common.zl}</span>
             </p>
             <p className="mt-2 text-[10px] text-muted">
-              ok. <span className="font-mono text-text">52,31 zł</span> dziennie
+              {t.landing.phoneMockup.dailyPrefix} <span className="font-mono text-text">52,31 {t.common.zl}</span> {t.landing.phoneMockup.dailyLabel}
             </p>
             {/* Progress bar */}
             <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-panel-2">
@@ -67,16 +70,16 @@ function PhoneMockup() {
               <div>
                 <div className="flex items-center gap-1">
                   <div className="h-1.5 w-1.5 rounded-full bg-good" />
-                  <span className="text-[9px] text-muted">Przychód</span>
+                  <span className="text-[9px] text-muted">{t.landing.phoneMockup.income}</span>
                 </div>
-                <span className="font-mono text-[11px] font-medium text-text">14 670,00 zł</span>
+                <span className="font-mono text-[11px] font-medium text-text">14 670,00 {t.common.zl}</span>
               </div>
               <div>
                 <div className="flex items-center gap-1">
                   <div className="h-1.5 w-1.5 rounded-full bg-bad" />
-                  <span className="text-[9px] text-muted">Wydano</span>
+                  <span className="text-[9px] text-muted">{t.landing.phoneMockup.spent}</span>
                 </div>
-                <span className="font-mono text-[11px] font-medium text-text">13 309,86 zł</span>
+                <span className="font-mono text-[11px] font-medium text-text">13 309,86 {t.common.zl}</span>
               </div>
             </div>
           </div>
@@ -84,7 +87,7 @@ function PhoneMockup() {
           {/* Fixed expenses mini */}
           <div>
             <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-wider text-muted">
-              Zobowiązania stałe
+              {t.landing.phoneMockup.fixedTitle}
             </p>
             <div className="space-y-0.5 rounded-xl bg-panel">
               {[
@@ -117,7 +120,7 @@ function PhoneMockup() {
 
           {/* Envelope tiles */}
           <div>
-            <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-wider text-muted">Koperty</p>
+            <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-wider text-muted">{t.landing.phoneMockup.envelopesTitle}</p>
             <div className="flex gap-2">
               {[
                 { emoji: "💰", name: "Poduszka", pct: 80, color: "bg-good/10" },
@@ -140,10 +143,10 @@ function PhoneMockup() {
 
         {/* Bottom nav */}
         <div className="flex items-center justify-around border-t border-line/30 bg-panel px-2 py-2">
-          {["Pulpit", "Wydatki"].map((label) => (
+          {[t.nav.dashboard, t.nav.expenses].map((label) => (
             <div key={label} className="flex flex-col items-center gap-0.5">
-              <div className={`h-2 w-2 rounded-full ${label === "Pulpit" ? "bg-brass" : "bg-muted/30"}`} />
-              <span className={`text-[8px] ${label === "Pulpit" ? "text-brass" : "text-muted"}`}>{label}</span>
+              <div className={`h-2 w-2 rounded-full ${label === t.nav.dashboard ? "bg-brass" : "bg-muted/30"}`} />
+              <span className={`text-[8px] ${label === t.nav.dashboard ? "text-brass" : "text-muted"}`}>{label}</span>
             </div>
           ))}
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brass">
@@ -151,7 +154,7 @@ function PhoneMockup() {
               <path d="M7 3V11M3 7H11" stroke="white" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </div>
-          {["Koperty", "Statystyki"].map((label) => (
+          {[t.nav.envelopes, t.nav.stats].map((label) => (
             <div key={label} className="flex flex-col items-center gap-0.5">
               <div className="h-2 w-2 rounded-full bg-muted/30" />
               <span className="text-[8px] text-muted">{label}</span>
@@ -164,6 +167,8 @@ function PhoneMockup() {
 }
 
 export default function LandingPage() {
+  const { t } = useTranslation();
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-ink font-ui text-text">
       {/* Ambient glows */}
@@ -188,19 +193,19 @@ export default function LandingPage() {
             href="/login"
             className="hidden rounded-lg px-4 py-2 text-caption font-medium text-muted transition-colors hover:text-text sm:block"
           >
-            Zaloguj się
+            {t.landing.nav.login}
           </Link>
           <Link
             href="/login"
             className="rounded-lg px-3 py-2 text-micro font-medium text-muted transition-colors hover:text-text sm:hidden"
           >
-            Logowanie
+            {t.landing.nav.login}
           </Link>
           <Link
             href="/register"
             className="rounded-xl bg-brass px-4 py-2 text-micro font-semibold text-white transition-opacity hover:opacity-90 md:px-5 md:py-2.5 md:text-caption"
           >
-            Załóż konto
+            {t.landing.nav.register}
           </Link>
         </div>
       </nav>
@@ -212,19 +217,18 @@ export default function LandingPage() {
           <div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-line/50 bg-panel px-4 py-1.5">
               <span className="h-2 w-2 rounded-full bg-good animate-pulse" />
-              <span className="text-micro font-medium text-muted">Darmowa aplikacja PWA</span>
+              <span className="text-micro font-medium text-muted">{t.landing.hero.badge}</span>
             </div>
 
             <h1 className="mb-5 font-display text-[2.75rem] font-bold leading-[1.08] tracking-tight text-white md:text-[3.5rem]">
-              Kontroluj swoje{" "}
-              <span className="text-brass">pieniądze</span>,
+              {t.landing.hero.title1}{" "}
+              <span className="text-brass">{t.landing.hero.titleHighlight}</span>
               <br />
-              nie na odwrót.
+              {t.landing.hero.title2}
             </h1>
 
             <p className="mb-8 max-w-md text-body-lg leading-relaxed text-muted">
-              Budżet kopertowy w Twojej kieszeni. Wiesz ile masz, ile możesz
-              wydać dziennie i gdzie uciekają pieniądze - zanim będzie za późno.
+              {t.landing.hero.subtitle}
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -232,7 +236,7 @@ export default function LandingPage() {
                 href="/register"
                 className="inline-flex items-center gap-2 rounded-xl bg-brass px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brass/20 transition-all hover:opacity-90 hover:shadow-brass/30"
               >
-                Zacznij za darmo
+                {t.landing.hero.cta}
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                   <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -241,7 +245,7 @@ export default function LandingPage() {
                 href="/login"
                 className="inline-flex items-center rounded-xl border border-line px-6 py-3.5 text-sm font-medium text-muted transition-colors hover:border-brass/30 hover:text-text"
               >
-                Mam już konto
+                {t.landing.hero.ctaSecondary}
               </Link>
             </div>
 
@@ -251,21 +255,21 @@ export default function LandingPage() {
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <path d="M7 1L8.8 4.6L13 5.2L10 8L10.6 13L7 11L3.4 13L4 8L1 5.2L5.2 4.6L7 1Z" fill="#FBBF24" />
                 </svg>
-                100% darmowe
+                {t.landing.features.free}
               </div>
               <div className="flex items-center gap-1.5">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <rect x="2" y="4" width="10" height="8" rx="1.5" stroke="#7C5CFC" strokeWidth="1.2" />
                   <path d="M5 4V3C5 1.9 5.9 1 7 1C8.1 1 9 1.9 9 3V4" stroke="#7C5CFC" strokeWidth="1.2" strokeLinecap="round" />
                 </svg>
-                Szyfrowanie E2E
+                {t.landing.features.encryption}
               </div>
               <div className="flex items-center gap-1.5">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <rect x="1" y="3" width="12" height="9" rx="2" stroke="#8585A0" strokeWidth="1.2" />
                   <path d="M1 6H13" stroke="#8585A0" strokeWidth="1.2" />
                 </svg>
-                Działa offline
+                {t.landing.features.offline}
               </div>
             </div>
           </div>
@@ -273,7 +277,7 @@ export default function LandingPage() {
           {/* Right - phone mockup */}
           <div className="relative flex justify-center">
             <div className="absolute top-[10%] left-[10%] h-[200px] w-[200px] rounded-full bg-brass/10 blur-[80px]" />
-            <PhoneMockup />
+            <PhoneMockup t={t} />
           </div>
         </div>
       </section>
@@ -282,33 +286,33 @@ export default function LandingPage() {
       <section className="relative z-10 mx-auto max-w-6xl px-5 py-16 md:px-10 md:py-24">
         <div className="mb-10 text-center md:mb-14">
           <h2 className="mb-3 font-display text-2xl font-bold tracking-tight text-white md:text-3xl">
-            Wszystko, czego potrzebujesz
+            {t.landing.featuresTitle}
           </h2>
           <p className="mx-auto max-w-lg text-body text-muted">
-            Cztery pytania, na które odpowiesz w&nbsp;sekundę po otwarciu aplikacji.
+            {t.landing.featuresSubtitle}
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <FeatureCard
             emoji="💰"
-            title="Ile mam do wypłaty?"
-            description="Główny wskaźnik pokazuje wolne środki i dzienny limit wydatków. Jeden rzut oka wystarczy."
+            title={t.landing.featureCards.budget.title}
+            description={t.landing.featureCards.budget.description}
           />
           <FeatureCard
             emoji="📊"
-            title="Gdzie uciekają pieniądze?"
-            description="15 kategorii z auto-detekcją. Filtry, statystyki, trendy między okresami."
+            title={t.landing.featureCards.categories.title}
+            description={t.landing.featureCards.categories.description}
           />
           <FeatureCard
             emoji="💎"
-            title="Ile mam odłożone?"
-            description="System kopert z wizualnym poziomem napełnienia. Wakacje, poduszka, ubrania - wszystko pod kontrolą."
+            title={t.landing.featureCards.envelopes.title}
+            description={t.landing.featureCards.envelopes.description}
           />
           <FeatureCard
             emoji="⚡"
-            title="Ile wydałem impulsywnie?"
-            description="Oznaczaj impulsy jednym tapnięciem. Licznik straszy, ale motywuje do zmian."
+            title={t.landing.featureCards.impulse.title}
+            description={t.landing.featureCards.impulse.description}
           />
         </div>
 
@@ -324,12 +328,10 @@ export default function LandingPage() {
             </div>
             <div>
               <h3 className="mb-1 text-sm font-semibold text-text">
-                Szyfrowanie end-to-end (AES-256-GCM)
+                {t.landing.e2e.title}
               </h3>
               <p className="text-caption leading-relaxed text-muted">
-                Twoje kwoty, nazwy transakcji i koperty są szyfrowane kluczem
-                wyprowadzonym z hasła. Nawet administrator bazy danych nie
-                odczyta Twoich finansów.
+                {t.landing.e2e.description}
               </p>
             </div>
           </div>
@@ -340,32 +342,20 @@ export default function LandingPage() {
       <section className="relative z-10 mx-auto max-w-6xl px-5 py-16 md:px-10">
         <div className="mb-10 text-center md:mb-14">
           <h2 className="mb-3 font-display text-2xl font-bold tracking-tight text-white md:text-3xl">
-            Jak to działa?
+            {t.landing.howItWorks.title}
           </h2>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-3">
           {[
-            {
-              step: "01",
-              title: "Wpisz wypłatę",
-              desc: "Otwórz nowy okres budżetowy kiedy dostaniesz pieniądze. Aplikacja sama policzy resztę.",
-            },
-            {
-              step: "02",
-              title: "Wpisuj wydatki na bieżąco",
-              desc: "W sklepie, na stacji, w kawiarni - 5 sekund jedną ręką. Kategoria wykrywana automatycznie.",
-            },
-            {
-              step: "03",
-              title: "Resztę rozdysponuj",
-              desc: "Przed kolejną wypłatą prześlij to co zostało na koperty oszczędnościowe. Powtarzaj.",
-            },
+            { step: "01", ...t.landing.howItWorks.step1 },
+            { step: "02", ...t.landing.howItWorks.step2 },
+            { step: "03", ...t.landing.howItWorks.step3 },
           ].map((item) => (
             <div key={item.step} className="rounded-2xl border border-line/50 bg-panel p-6">
               <span className="mb-3 block font-mono text-xl font-bold text-brass">{item.step}</span>
               <h3 className="mb-2 text-sm font-semibold text-text">{item.title}</h3>
-              <p className="text-caption leading-relaxed text-muted">{item.desc}</p>
+              <p className="text-caption leading-relaxed text-muted">{item.description}</p>
             </div>
           ))}
         </div>
@@ -379,18 +369,16 @@ export default function LandingPage() {
           </div>
           <div className="relative">
             <h2 className="mb-3 font-display text-2xl font-bold tracking-tight text-white md:text-3xl">
-              Zacznij kontrolować swój budżet
+              {t.landing.cta.title}
             </h2>
-            <p className="mx-auto mb-8 max-w-md text-body text-muted">
-              Bez karty kredytowej. Bez subskrypcji. Bez ukrytych kosztów.
-              <br />
-              Tylko Ty i Twoje pieniądze.
+            <p className="mx-auto mb-8 max-w-md text-body text-muted whitespace-pre-line">
+              {t.landing.cta.subtitle}
             </p>
             <Link
               href="/register"
               className="inline-flex items-center gap-2 rounded-xl bg-brass px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-brass/20 transition-all hover:opacity-90"
             >
-              Stwórz darmowe konto
+              {t.landing.cta.button}
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -405,7 +393,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <Image src="/icon-192.png" alt="Budżet" width={20} height={20} className="rounded-md" />
             <span className="font-display font-semibold text-text">Budżet</span>
-            <span>· Osobisty budżet kopertowy</span>
+            <span>· {t.landing.footer.tagline}</span>
           </div>
           <span>© {new Date().getFullYear()}</span>
         </div>

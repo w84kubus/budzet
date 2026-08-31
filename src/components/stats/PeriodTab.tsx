@@ -7,6 +7,7 @@ import {
   calculateCategoryBreakdown,
   calculateFixedExpenseComparison,
 } from "@/domain/statistics";
+import { useTranslation } from "@/lib/i18n";
 import type {
   Period,
   Transaction,
@@ -46,6 +47,8 @@ export function PeriodTab({
   envelopes,
   today,
 }: Props) {
+  const { t } = useTranslation();
+
   // TODO: isMobile state prepared for responsive chart swap (horizontal bars on mobile)
   const [_isMobile, setIsMobile] = useState(false);
 
@@ -88,22 +91,25 @@ export function PeriodTab({
     <div className="space-y-4">
       {/* Summary tiles */}
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-        <StatTile label="Przychody" value={summary.income} color="text-good" />
-        <StatTile label="Wydatki łącznie" value={summary.totalExpenses} />
-        <StatTile label="Odłożone" value={summary.allocated} color="text-good" />
+        <StatTile label={t.stats.totalIncome} value={summary.income} color="text-good" zl={t.common.zl} />
+        <StatTile label={t.stats.totalExpenses} value={summary.totalExpenses} zl={t.common.zl} />
+        <StatTile label={t.stats.allocated} value={summary.allocated} color="text-good" zl={t.common.zl} />
         <StatTile
-          label="Stopa oszczędzania"
+          label={t.stats.savingsRate}
           valueText={`${summary.savingsRate}%`}
           color={summary.savingsRate >= 20 ? "text-good" : "text-text"}
+          zl={t.common.zl}
         />
         <StatTile
-          label="Śr. wydatek dzienny"
+          label={t.stats.avgDailyExpense}
           value={summary.averageDailyExpense}
+          zl={t.common.zl}
         />
         <StatTile
-          label="Dni bez wydatku"
+          label={t.stats.daysWithoutExpense}
           valueText={`${summary.daysWithoutExpense} / ${summary.totalDays}`}
           color="text-muted"
+          zl={t.common.zl}
         />
       </div>
 
@@ -111,21 +117,21 @@ export function PeriodTab({
       {categories.length > 0 && (
         <div className="rounded-xl bg-panel p-4">
           <h3 className="mb-3 text-caption font-medium uppercase tracking-wider text-muted">
-            Wydatki wg kategorii
+            {t.stats.categoryBreakdown}
           </h3>
           <div className="space-y-2.5">
             {categories.map((cat, i) => (
               <div key={cat.id}>
                 <div className="mb-1 flex items-baseline justify-between">
                   <span className="text-caption text-text">
-                    {cat.emoji} {cat.name}
+                    {cat.emoji} {t.categories[cat.id] ?? cat.name}
                   </span>
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono text-micro tabular-nums text-muted">
                       {cat.percentage}%
                     </span>
                     <span className="font-mono text-caption tabular-nums text-text">
-                      {formatAmount(cat.amount)} zł
+                      {formatAmount(cat.amount)} {t.common.zl}
                     </span>
                   </div>
                 </div>
@@ -148,7 +154,7 @@ export function PeriodTab({
       {fixedComparison.length > 0 && (
         <div className="rounded-xl bg-panel p-4">
           <h3 className="mb-3 text-caption font-medium uppercase tracking-wider text-muted">
-            Wydatki stałe: plan vs rzeczywistość
+            {t.stats.fixedVsPlanned}
           </h3>
           <div className="space-y-3">
             {fixedComparison.map((item) => (
@@ -158,7 +164,7 @@ export function PeriodTab({
                   <span className="font-mono text-micro tabular-nums text-muted">
                     {formatAmount(item.actual)}{" "}
                     <span className="text-muted/50">
-                      / {formatAmount(item.planned)} zł
+                      / {formatAmount(item.planned)} {t.common.zl}
                     </span>
                   </span>
                 </div>
@@ -189,9 +195,9 @@ export function PeriodTab({
       {summary.impulseTotal > 0 && (
         <div className="rounded-xl border border-bad/20 bg-bad/5 p-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-caption text-muted">⚡ Wydatki impulsywne</span>
+            <span className="text-caption text-muted">{t.stats.impulseExpenses}</span>
             <span className="font-mono text-body-lg font-semibold tabular-nums text-bad">
-              {formatAmount(summary.impulseTotal)} zł
+              {formatAmount(summary.impulseTotal)} {t.common.zl}
             </span>
           </div>
           {summary.totalExpenses > 0 && (
@@ -199,7 +205,7 @@ export function PeriodTab({
               {Math.round(
                 (summary.impulseTotal / summary.totalExpenses) * 100
               )}
-              % wszystkich wydatków
+              {t.stats.ofAllExpenses}
             </p>
           )}
         </div>
@@ -213,11 +219,13 @@ function StatTile({
   value,
   valueText,
   color,
+  zl,
 }: {
   label: string;
   value?: number;
   valueText?: string;
   color?: string;
+  zl: string;
 }) {
   return (
     <div className="rounded-xl bg-panel p-3">
@@ -227,7 +235,7 @@ function StatTile({
           color ?? "text-text"
         }`}
       >
-        {valueText ?? `${formatAmount(value ?? 0)} zł`}
+        {valueText ?? `${formatAmount(value ?? 0)} ${zl}`}
       </p>
     </div>
   );

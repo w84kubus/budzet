@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signUp } from "@/lib/firebase/auth";
 import { validateEmail, validatePassword } from "@/lib/validation";
+import { useTranslation } from "@/lib/i18n";
 
 const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
 const MAX_ATTEMPTS = 3;
@@ -12,6 +13,7 @@ const COOLDOWN_MS = 30_000; // 30s cooldown after hitting limit
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -28,18 +30,18 @@ export default function RegisterPage() {
     const now = Date.now();
     if (now < cooldownUntil) {
       const secs = Math.ceil((cooldownUntil - now) / 1000);
-      setError(`Za duzo prob. Poczekaj ${secs}s.`);
+      setError(t.auth.register.rateLimitWait.replace("{seconds}", String(secs)));
       return;
     }
 
     // Clean old attempts outside window
     attemptsRef.current = attemptsRef.current.filter(
-      (t) => now - t < RATE_LIMIT_WINDOW_MS
+      (ts) => now - ts < RATE_LIMIT_WINDOW_MS
     );
 
     if (attemptsRef.current.length >= MAX_ATTEMPTS) {
       setCooldownUntil(now + COOLDOWN_MS);
-      setError("Za duzo prob rejestracji. Poczekaj 30 sekund.");
+      setError(t.auth.register.rateLimitCooldown);
       return;
     }
 
@@ -58,7 +60,7 @@ export default function RegisterPage() {
     }
 
     if (password !== confirmPassword) {
-      setError("Hasła nie są identyczne.");
+      setError(t.auth.register.passwordsMismatch);
       return;
     }
 
@@ -69,15 +71,15 @@ export default function RegisterPage() {
     } catch (err) {
       const code = (err as { code?: string }).code;
       if (code === "auth/email-already-in-use") {
-        setError("Ten adres e-mail jest już zarejestrowany.");
+        setError(t.auth.register.emailInUse);
       } else if (code === "auth/weak-password") {
-        setError("Hasło jest za słabe. Wymagane min. 8 znaków, litera i cyfra.");
+        setError(t.auth.register.weakPassword);
       } else if (code === "auth/invalid-email") {
-        setError("Nieprawidłowy adres e-mail.");
+        setError(t.auth.register.invalidEmail);
       } else if (code === "auth/too-many-requests") {
-        setError("Za duzo prob. Sprobuj ponownie za kilka minut.");
+        setError(t.auth.register.tooManyAttempts);
       } else {
-        setError("Nie udało się utworzyć konta. Spróbuj ponownie.");
+        setError(t.auth.register.genericError);
       }
     } finally {
       setLoading(false);
@@ -88,16 +90,16 @@ export default function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <h1 className="mb-1 font-display text-3xl font-semibold text-text">
-          Nowe konto
+          {t.auth.register.title}
         </h1>
         <p className="mb-8 text-sm text-muted">
-          Utwórz konto, aby zacząć kontrolować budżet
+          {t.auth.register.subtitle}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="email" className="mb-1 block text-sm text-muted">
-              E-mail
+              {t.auth.register.email}
             </label>
             <input
               id="email"
@@ -112,7 +114,7 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="password" className="mb-1 block text-sm text-muted">
-              Hasło
+              {t.auth.register.password}
             </label>
             <input
               id="password"
@@ -131,7 +133,7 @@ export default function RegisterPage() {
               htmlFor="confirmPassword"
               className="mb-1 block text-sm text-muted"
             >
-              Powtórz hasło
+              {t.auth.register.confirmPassword}
             </label>
             <input
               id="confirmPassword"
@@ -151,13 +153,13 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full rounded-lg bg-brass py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {loading ? "Tworzenie konta…" : "Utwórz konto"}
+            {loading ? t.auth.register.submitting : t.auth.register.submit}
           </button>
         </form>
 
         <div className="mt-6 text-center text-sm">
           <Link href="/login" className="text-muted hover:text-text">
-            Mam już konto - <span className="text-brass">zaloguj się</span>
+            {t.auth.register.hasAccount} <span className="text-brass">{t.auth.register.login}</span>
           </Link>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { formatAmount } from "@/domain/money";
 import { calculateImpulseTotal } from "@/domain/calculations";
 import type { Transaction } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   periodTransactions: Transaction[];
@@ -15,6 +16,7 @@ export function ImpulseCounter({
   allTransactions,
   currentPeriodId,
 }: Props) {
+  const { t } = useTranslation();
   const currentTotal = calculateImpulseTotal(periodTransactions);
 
   // Find previous period's impulse total
@@ -41,7 +43,7 @@ export function ImpulseCounter({
   return (
     <section className="rounded-xl bg-panel p-4">
       <h2 className="mb-2 text-caption font-semibold uppercase tracking-wider text-muted">
-        Impulsy w tym okresie
+        {t.impulse.title}
       </h2>
 
       <div className="flex items-baseline gap-3">
@@ -52,8 +54,8 @@ export function ImpulseCounter({
           style={{ fontOpticalSizing: "auto", letterSpacing: "-0.01em" }}
         >
           {currentTotal > 0
-            ? `${formatAmount(currentTotal)} zł`
-            : "0 zł"}
+            ? `${formatAmount(currentTotal)} ${t.common.zl}`
+            : `0 ${t.common.zl}`}
         </span>
 
         {prevTotal > 0 && currentTotal > 0 && (
@@ -63,17 +65,17 @@ export function ImpulseCounter({
             }`}
           >
             {diff > 0
-              ? `↑ o ${formatAmount(diff)} zł`
+              ? t.impulse.upBy.replace("{amount}", formatAmount(diff))
               : diff < 0
-                ? `↓ o ${formatAmount(Math.abs(diff))} zł`
-                : "bez zmian"}
+                ? t.impulse.downBy.replace("{amount}", formatAmount(Math.abs(diff)))
+                : t.impulse.noChange}
           </span>
         )}
       </div>
 
       {currentTotal === 0 && (
         <p className="mt-1 text-caption text-muted/60">
-          Żadnych impulsywnych wydatków. Tak trzymaj.
+          {t.impulse.keepItUp}
         </p>
       )}
     </section>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { AmountInput } from "@/components/ui/AmountInput";
 import { validateName, validateAmount } from "@/lib/validation";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -20,6 +21,7 @@ type Props = {
 import { ENVELOPE_EMOJI_OPTIONS } from "@/domain/constants";
 
 export function AddEnvelopeSheet({ open, onClose, onSave }: Props) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [emoji, setEmoji] = useState("💰");
   const [monthlyPlan, setMonthlyPlan] = useState("");
@@ -75,13 +77,15 @@ export function AddEnvelopeSheet({ open, onClose, onSave }: Props) {
 
         <div className="px-5 pb-6">
           <h2 className="mb-5 font-display text-body-lg font-semibold text-text">
-            Nowa koperta
+            {t.sheets.addEnvelope.title}
           </h2>
 
           <div className="space-y-4">
             {/* Emoji picker */}
             <div>
-              <label className="mb-1.5 block text-caption font-medium text-muted">Ikona</label>
+              <label className="mb-1.5 block text-caption font-medium text-muted">
+                {t.onboarding.changeIcon}
+              </label>
               <div className="flex flex-wrap gap-1.5">
                 {ENVELOPE_EMOJI_OPTIONS.map((e) => (
                   <button
@@ -100,17 +104,17 @@ export function AddEnvelopeSheet({ open, onClose, onSave }: Props) {
             </div>
 
             <Input
-              label="Nazwa"
+              label={t.sheets.addEnvelope.name}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="np. Wakacje"
+              placeholder={t.sheets.addEnvelope.namePlaceholder}
               autoFocus
             />
 
             <div className="flex gap-3">
               <div className="flex-1">
                 <AmountInput
-                  label="Plan miesięczny"
+                  label={t.sheets.addEnvelope.monthlyPlan}
                   value={monthlyPlan}
                   onChange={(e) => setMonthlyPlan(e.target.value)}
                   placeholder="0,00"
@@ -119,7 +123,7 @@ export function AddEnvelopeSheet({ open, onClose, onSave }: Props) {
               </div>
               <div className="flex-1">
                 <AmountInput
-                  label="Cel (opcjonalnie)"
+                  label={t.sheets.addEnvelope.target}
                   value={targetAmount}
                   onChange={(e) => setTargetAmount(e.target.value)}
                   placeholder="-"
@@ -131,10 +135,10 @@ export function AddEnvelopeSheet({ open, onClose, onSave }: Props) {
 
           <div className="mt-6 flex gap-3">
             <Button variant="secondary" fullWidth onClick={onClose}>
-              Anuluj
+              {t.common.cancel}
             </Button>
             <Button fullWidth onClick={handleSave} disabled={!validateName(name).valid}>
-              Dodaj
+              {t.sheets.addEnvelope.submit}
             </Button>
           </div>
         </div>

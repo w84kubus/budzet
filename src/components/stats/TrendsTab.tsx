@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { formatAmount } from "@/domain/money";
 import { calculateTrends } from "@/domain/statistics";
+import { useTranslation } from "@/lib/i18n";
 import type {
   Period,
   Transaction,
@@ -28,67 +29,47 @@ type Props = {
 
 type ChartView = "savings" | "expenses" | "impulses" | "rate";
 
-const CHART_CONFIG: Record<
-  ChartView,
-  { label: string; dataKey: string; color: string; unit: string; isPercent?: boolean }
-> = {
-  savings: {
-    label: "Oszczędności",
-    dataKey: "totalSavings",
-    color: "var(--color-good)",
-    unit: " zł",
-  },
-  expenses: {
-    label: "Wydatki",
-    dataKey: "totalExpenses",
-    color: "var(--color-text)",
-    unit: " zł",
-  },
-  impulses: {
-    label: "Impulsy",
-    dataKey: "impulseExpenses",
-    color: "var(--color-bad)",
-    unit: " zł",
-  },
-  rate: {
-    label: "Stopa oszcz.",
-    dataKey: "savingsRate",
-    color: "var(--color-brass)",
-    unit: "%",
-    isPercent: true,
-  },
-};
-
-function CustomTooltip({
-  active,
-  payload,
-  config,
-}: {
-  active?: boolean;
-  payload?: Array<{ value: number; payload: { label: string } }>;
-  config: (typeof CHART_CONFIG)[ChartView];
-}) {
-  if (!active || !payload?.[0]) return null;
-  const val = payload[0].value;
-  return (
-    <div className="rounded-lg bg-panel-2 px-3 py-2 shadow-lg">
-      <p className="text-micro text-muted">{payload[0].payload.label}</p>
-      <p className="font-mono text-sm font-semibold tabular-nums text-text">
-        {config.isPercent ? `${val}%` : `${formatAmount(val)} zł`}
-      </p>
-    </div>
-  );
-}
-
 export function TrendsTab({
   periods,
   allTransactions,
   allInstances,
 }: Props) {
+  const { t } = useTranslation();
   const [activeView, setActiveView] = useState<ChartView>("savings");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
+
+  const chartConfig: Record<
+    ChartView,
+    { label: string; dataKey: string; color: string; unit: string; isPercent?: boolean }
+  > = useMemo(() => ({
+    savings: {
+      label: t.stats.chartSavings,
+      dataKey: "totalSavings",
+      color: "var(--color-good)",
+      unit: ` ${t.common.zl}`,
+    },
+    expenses: {
+      label: t.stats.chartExpenses,
+      dataKey: "totalExpenses",
+      color: "var(--color-text)",
+      unit: ` ${t.common.zl}`,
+    },
+    impulses: {
+      label: t.stats.chartImpulses,
+      dataKey: "impulseExpenses",
+      color: "var(--color-bad)",
+      unit: ` ${t.common.zl}`,
+    },
+    rate: {
+      label: t.stats.chartRate,
+      dataKey: "savingsRate",
+      color: "var(--color-brass)",
+      unit: "%",
+      isPercent: true,
+    },
+  }), [t]);
 
   const trends = useMemo(
     () => calculateTrends(periods, allTransactions, allInstances),
@@ -99,25 +80,28 @@ export function TrendsTab({
     return (
       <div className="rounded-xl bg-panel p-8 text-center">
         <p className="text-sm text-muted">
-          Brak danych - zamknij przynajmniej jeden okres.
+          {t.stats.noTrendData}
         </p>
       </div>
     );
   }
 
-  const config = CHART_CONFIG[activeView];
-  const chartData = trends.map((t) => ({
-    label: t.label,
-    [config.dataKey]: config.isPercent
-      ? t[config.dataKey as keyof typeof t]
-      : t[config.dataKey as keyof typeof t],
+  const config = chartConfig[activeView];
+  const chartData = trends.map((tr) => ({
+    label: tr.label,
+    [config.dataKey]: tr[config.dataKey as keyof typeof tr],
   }));
+
+  // Plural helper for periods
+  const periodPlural = (n: number) => {
+    if (n === 1) return t.stats.period1;
+    if (n >= 2 && n <= 4) return t.stats.period2;
+    return t.stats.period5;
+  };
 
   // Format Y axis
   const formatYAxis = (value: number) => {
     if (config.isPercent) return `${value}%`;
-    if (value >= 100000) return `${(value / 100).toFixed(0)}`;
-    if (value >= 10000) return `${(value / 100).toFixed(0)}`;
     return `${(value / 100).toFixed(0)}`;
   };
 
@@ -125,7 +109,7 @@ export function TrendsTab({
     <div className="space-y-4">
       {/* Chart selector tabs */}
       <div className="flex gap-1 rounded-xl bg-panel p-1">
-        {(Object.keys(CHART_CONFIG) as ChartView[]).map((view) => (
+        {(Object.keys(chartConfig) as ChartView[]).map((view) => (
           <button
             key={view}
             onClick={() => setActiveView(view)}
@@ -135,7 +119,7 @@ export function TrendsTab({
                 : "text-muted hover:text-text"
             }`}
           >
-            {CHART_CONFIG[view].label}
+            {chartConfig[view].label}
           </button>
         ))}
       </div>
@@ -146,12 +130,9 @@ export function TrendsTab({
           {config.label}
         </h3>
         <p className="mb-4 text-micro text-muted">
-          Ostatnie {trends.length}{" "}
-          {trends.length === 1
-            ? "okres"
-            : trends.length < 5
-            ? "okresy"
-            : "okresów"}
+          {t.stats.lastPeriods
+            .replace("{n}", String(trends.length))
+            .replace("{plural}", periodPlural(trends.length))}
         </p>
 
         {mounted && (
@@ -199,7 +180,7 @@ export function TrendsTab({
                   />
                   <Tooltip
                     content={
-                      <CustomTooltip config={config} />
+                      <CustomTooltip config={config} zl={t.common.zl} />
                     }
                   />
                   <Area
@@ -234,7 +215,7 @@ export function TrendsTab({
                   />
                   <Tooltip
                     content={
-                      <CustomTooltip config={config} />
+                      <CustomTooltip config={config} zl={t.common.zl} />
                     }
                   />
                   <Line
@@ -256,19 +237,42 @@ export function TrendsTab({
       {trends.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-xl bg-panel p-3">
-            <p className="text-micro text-muted">Suma oszczędności</p>
+            <p className="text-micro text-muted">{t.stats.totalSavingsSum}</p>
             <p className="mt-1 font-mono text-body-lg font-semibold tabular-nums text-good">
-              {formatAmount(trends[trends.length - 1].totalSavings)} zł
+              {formatAmount(trends[trends.length - 1].totalSavings)} {t.common.zl}
             </p>
           </div>
           <div className="rounded-xl bg-panel p-3">
-            <p className="text-micro text-muted">Ostatnie wydatki</p>
+            <p className="text-micro text-muted">{t.stats.lastExpensesLabel}</p>
             <p className="mt-1 font-mono text-body-lg font-semibold tabular-nums text-text">
-              {formatAmount(trends[trends.length - 1].totalExpenses)} zł
+              {formatAmount(trends[trends.length - 1].totalExpenses)} {t.common.zl}
             </p>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function CustomTooltip({
+  active,
+  payload,
+  config,
+  zl,
+}: {
+  active?: boolean;
+  payload?: Array<{ value: number; payload: { label: string } }>;
+  config: { isPercent?: boolean };
+  zl: string;
+}) {
+  if (!active || !payload?.[0]) return null;
+  const val = payload[0].value;
+  return (
+    <div className="rounded-lg bg-panel-2 px-3 py-2 shadow-lg">
+      <p className="text-micro text-muted">{payload[0].payload.label}</p>
+      <p className="font-mono text-sm font-semibold tabular-nums text-text">
+        {config.isPercent ? `${val}%` : `${formatAmount(val)} ${zl}`}
+      </p>
     </div>
   );
 }

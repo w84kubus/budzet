@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { Period } from "@/domain/types";
 import { calculateDaysUntilPayday } from "@/domain/calculations";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   period: Period;
@@ -20,6 +21,7 @@ export function PeriodHeader({
   onChangePeriod,
 }: Props) {
   const router = useRouter();
+  const { t } = useTranslation();
   const daysLeft = calculateDaysUntilPayday(
     today,
     period.startDate,
@@ -29,10 +31,10 @@ export function PeriodHeader({
 
   const daysLabel =
     daysLeft === 0
-      ? "okres zamknięty"
+      ? t.dashboard.periodClosed
       : daysLeft === 1
-        ? "1 dzień do wypłaty"
-        : `${daysLeft} dni do wypłaty`;
+        ? t.dashboard.dayToPayday
+        : t.dashboard.daysToPayday.replace("{days}", String(daysLeft));
 
   // Sort periods for navigation
   const sorted = [...periods].sort((a, b) => a.id.localeCompare(b.id));
@@ -50,7 +52,7 @@ export function PeriodHeader({
           className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
             hasPrev ? "text-muted hover:bg-panel active:bg-panel-2" : "text-line"
           }`}
-          aria-label="Poprzedni okres"
+          aria-label={t.common.back}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -68,7 +70,7 @@ export function PeriodHeader({
           className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
             hasNext ? "text-muted hover:bg-panel active:bg-panel-2" : "text-line"
           }`}
-          aria-label="Następny okres"
+          aria-label={t.common.next}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -83,7 +85,7 @@ export function PeriodHeader({
         <button
           onClick={() => router.push("/settings")}
           className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-panel hover:text-text active:bg-panel-2"
-          aria-label="Ustawienia"
+          aria-label={t.settings.title}
         >
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <path d="M9 11.25C10.2426 11.25 11.25 10.2426 11.25 9C11.25 7.75736 10.2426 6.75 9 6.75C7.75736 6.75 6.75 7.75736 6.75 9C6.75 10.2426 7.75736 11.25 9 11.25Z" stroke="currentColor" strokeWidth="1.3" />

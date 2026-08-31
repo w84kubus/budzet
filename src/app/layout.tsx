@@ -1,19 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Fraunces, Geist_Mono } from "next/font/google";
+import { Fredoka, Nunito, Geist_Mono } from "next/font/google";
+import { LanguageProvider } from "@/lib/i18n";
 import "./globals.css";
 
-const interTight = Inter_Tight({
+const fredoka = Fredoka({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-inter-tight",
+  variable: "--font-fredoka",
   display: "swap",
-  weight: ["400", "500", "600"],
 });
 
-const fraunces = Fraunces({
+const nunito = Nunito({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-fraunces",
+  variable: "--font-nunito",
   display: "swap",
-  axes: ["opsz"],
 });
 
 const geistMono = Geist_Mono({
@@ -49,7 +48,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#0B0B14",
+  themeColor: "#140A24",
 };
 
 export default function RootLayout({
@@ -60,10 +59,12 @@ export default function RootLayout({
   return (
     <html
       lang="pl"
-      className={`${interTight.variable} ${fraunces.variable} ${geistMono.variable}`}
+      className={`${fredoka.variable} ${nunito.variable} ${geistMono.variable}`}
     >
-      <body className="bg-ink text-text font-ui antialiased overscroll-none">
-        {children}
+      <body className="bg-frame text-ink font-body antialiased overscroll-none">
+        <LanguageProvider>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

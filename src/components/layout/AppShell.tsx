@@ -5,15 +5,16 @@ import { usePathname, useRouter } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { OnlineIndicator } from "@/components/OnlineIndicator";
 import { useSheets } from "@/lib/contexts/sheet-context";
+import { useTranslation } from "@/lib/i18n";
 
 type NavItem = "dashboard" | "expenses" | "envelopes" | "stats";
 
-const NAV_TABS: { key: NavItem; label: string; href: string }[] = [
-  { key: "dashboard", label: "Pulpit", href: "/dashboard" },
-  { key: "expenses", label: "Wydatki", href: "/expenses" },
-  { key: "envelopes", label: "Koperty", href: "/envelopes" },
-  { key: "stats", label: "Statystyki", href: "/stats" },
-];
+const NAV_HREFS: Record<NavItem, string> = {
+  dashboard: "/dashboard",
+  expenses: "/expenses",
+  envelopes: "/envelopes",
+  stats: "/stats",
+};
 
 function pathnameToNav(pathname: string): NavItem {
   if (pathname.startsWith("/expenses")) return "expenses";
@@ -31,12 +32,19 @@ export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { openExpenseSheet } = useSheets();
+  const { t } = useTranslation();
 
   const activeNav = pathnameToNav(pathname);
 
+  const NAV_TABS: { key: NavItem; label: string; href: string }[] = [
+    { key: "dashboard", label: t.nav.dashboard, href: NAV_HREFS.dashboard },
+    { key: "expenses", label: t.nav.expenses, href: NAV_HREFS.expenses },
+    { key: "envelopes", label: t.nav.envelopes, href: NAV_HREFS.envelopes },
+    { key: "stats", label: t.nav.stats, href: NAV_HREFS.stats },
+  ];
+
   const handleNavigate = (item: NavItem) => {
-    const tab = NAV_TABS.find((t) => t.key === item);
-    if (tab) router.push(tab.href);
+    router.push(NAV_HREFS[item]);
   };
 
   return (

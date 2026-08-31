@@ -1,39 +1,34 @@
 /**
  * Central formatting utilities.
- * All PLN amounts, dates, and Polish plurals go through here.
+ * All PLN amounts, dates, and plurals go through here.
+ * Language-aware: uses current language from i18n context.
  */
 
 import { formatPLN, formatAmount } from "@/domain/money";
+import { getTranslations } from "@/lib/i18n";
 
 // Re-export money formatters as the single source of truth
 export { formatPLN, formatAmount };
 
 // ── Dates ──────────────────────────────────────────────────────────
 
-const MONTHS_SHORT = [
-  "sty", "lut", "mar", "kwi", "maj", "cze",
-  "lip", "sie", "wrz", "paź", "lis", "gru",
-] as const;
-
-const MONTHS_FULL = [
-  "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
-  "lipca", "sierpnia", "września", "października", "listopada", "grudnia",
-] as const;
-
-/** "14 sie" */
+/** "14 sie" or "14 Aug" */
 export function formatDateShort(iso: string): string {
+  const t = getTranslations();
   const d = new Date(iso);
-  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+  return `${d.getDate()} ${t.format.monthsShort[d.getMonth()]}`;
 }
 
-/** "14 sierpnia 2026" */
+/** "14 sierpnia 2026" or "14 January 2026" */
 export function formatDateFull(iso: string): string {
+  const t = getTranslations();
   const d = new Date(iso);
-  return `${d.getDate()} ${MONTHS_FULL[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${t.format.monthsFull[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-/** "dziś", "wczoraj", "2 dni temu", or short date */
+/** "dziś"/"today", "wczoraj"/"yesterday", "2 dni temu"/"2 days ago", or short date */
 export function formatDateRelative(iso: string): string {
+  const t = getTranslations();
   const target = new Date(iso);
   const now = new Date();
 
@@ -44,27 +39,28 @@ export function formatDateRelative(iso: string): string {
   const diffMs = todayDay.getTime() - targetDay.getTime();
   const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
 
-  if (diffDays === 0) return "dziś";
-  if (diffDays === 1) return "wczoraj";
-  if (diffDays > 1 && diffDays <= 7) return `${diffDays} ${pluralDni(diffDays)} temu`;
+  if (diffDays === 0) return t.format.today;
+  if (diffDays === 1) return t.format.yesterday;
+  if (diffDays > 1 && diffDays <= 7) {
+    const daysWord = pluralize(diffDays, t.format.day1, t.format.day2, t.format.day5);
+    return t.format.daysAgo.replace("{n}", String(diffDays)).replace("{daysWord}", daysWord);
+  }
   return formatDateShort(iso);
 }
 
-/** "Sierpień 2026" */
+/** "Sierpień 2026" or "August 2026" */
 export function formatMonthYear(iso: string): string {
+  const t = getTranslations();
   const d = new Date(iso);
-  const monthNames = [
-    "Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec",
-    "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień",
-  ];
-  return `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+  return `${t.format.monthsNominative[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// ── Polish plurals ────────────────────────────────────────────────
+// ── Plurals ──────────────────────────────────────────────────────
 
 /**
- * Polish plural selector.
+ * Plural selector (works for Polish and simple English).
  * n=1 → form1, n=2..4 (except 12..14) → form2, rest → form5
+ * For English: form1 is singular, form2/form5 is plural.
  */
 export function pluralize(n: number, form1: string, form2: string, form5: string): string {
   const abs = Math.abs(n);
@@ -75,25 +71,29 @@ export function pluralize(n: number, form1: string, form2: string, form5: string
   return form5;
 }
 
-/** "1 dzień", "2 dni", "5 dni" */
+/** "1 dzień"/"1 day", "2 dni"/"2 days" */
 export function pluralDni(n: number): string {
-  return pluralize(n, "dzień", "dni", "dni");
+  const t = getTranslations();
+  return pluralize(n, t.format.day1, t.format.day2, t.format.day5);
 }
 
-/** "1 transakcja", "2 transakcje", "5 transakcji" */
+/** "1 transakcja"/"1 transaction", "2 transakcje"/"2 transactions" */
 export function pluralTransakcje(n: number): string {
-  return pluralize(n, "transakcja", "transakcje", "transakcji");
+  const t = getTranslations();
+  return pluralize(n, t.format.transaction1, t.format.transaction2, t.format.transaction5);
 }
 
-/** "1 koperta", "2 koperty", "5 kopert" */
+/** "1 koperta"/"1 envelope", "2 koperty"/"2 envelopes" */
 export function pluralKoperty(n: number): string {
-  return pluralize(n, "koperta", "koperty", "kopert");
+  const t = getTranslations();
+  return pluralize(n, t.format.envelope1, t.format.envelope2, t.format.envelope5);
 }
 
 // ── Amount helpers ────────────────────────────────────────────────
 
 /** Format grosze with sign: "+1 234,56 zł" or "−1 234,56 zł" */
 export function formatAmountSigned(grosze: number, kind: "income" | "expense"): string {
+  const t = getTranslations();
   const sign = kind === "income" ? "+" : "−";
-  return `${sign}${formatAmount(Math.abs(grosze))} zł`;
+  return `${sign}${formatAmount(Math.abs(grosze))} ${t.common.zl}`;
 }

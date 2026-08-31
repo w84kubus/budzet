@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { AmountInput } from "@/components/ui/AmountInput";
 import type { FixedExpenseDef, FixedExpenseInstance } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function EditFixedExpenseSheet({ open, instance, def, onClose, onSave, onSaveName }: Props) {
+  const { t } = useTranslation();
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
 
@@ -61,20 +63,20 @@ export function EditFixedExpenseSheet({ open, instance, def, onClose, onSave, on
 
         <div className="px-5 pb-6">
           <h2 className="mb-4 font-display text-body-lg font-semibold text-text">
-            Edytuj wydatek stały
+            {t.sheets.editFixed.title}
           </h2>
 
           <div className="space-y-4">
             <Input
-              label="Nazwa"
+              label={t.sheets.addFixed.name}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Nazwa wydatku"
+              placeholder={t.sheets.addFixed.namePlaceholder}
               autoFocus
             />
 
             <AmountInput
-              label="Kwota planowana"
+              label={t.sheets.editFixed.actualAmount}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0,00"
@@ -84,10 +86,10 @@ export function EditFixedExpenseSheet({ open, instance, def, onClose, onSave, on
 
           <div className="mt-6 flex gap-3">
             <Button variant="secondary" fullWidth onClick={onClose}>
-              Anuluj
+              {t.common.cancel}
             </Button>
             <Button fullWidth onClick={handleSave} disabled={!name.trim()}>
-              Zapisz
+              {t.sheets.editFixed.submit}
             </Button>
           </div>
         </div>

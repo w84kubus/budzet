@@ -4,8 +4,10 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { usePinStore } from "@/stores/pin-store";
 import { verifyPin } from "@/lib/pin";
 import { signOut } from "@/lib/firebase/auth";
+import { useTranslation } from "@/lib/i18n";
 
 export function PinLock() {
+  const { t } = useTranslation();
   const [digits, setDigits] = useState("");
   const [error, setError] = useState("");
   const [verifying, setVerifying] = useState(false);
@@ -29,7 +31,7 @@ export function PinLock() {
             setDigits("");
           } else {
             pinStore.incrementFailedAttempts();
-            setError("Nieprawidłowy PIN");
+            setError(t.pinLock.error);
             setDigits("");
           }
           setVerifying(false);
@@ -38,7 +40,7 @@ export function PinLock() {
         setDigits(next);
       }
     },
-    [digits, verifying, pinStore]
+    [digits, verifying, pinStore, t]
   );
 
   const handleBackspace = useCallback(() => {
@@ -73,7 +75,7 @@ export function PinLock() {
         <h1 className="font-display text-2xl font-semibold text-text">
           Budżet
         </h1>
-        <p className="mt-2 text-sm text-muted">Wpisz PIN, aby kontynuować</p>
+        <p className="mt-2 text-sm text-muted">{t.pinLock.title}</p>
       </div>
 
       {/* Dots */}
@@ -94,11 +96,6 @@ export function PinLock() {
       {error && (
         <p className="mb-4 text-sm text-bad">{error}</p>
       )}
-      {pinStore.failedAttempts >= 3 && (
-        <p className="mb-4 text-xs text-muted">
-          {pinStore.failedAttempts} nieudanych prób
-        </p>
-      )}
 
       {/* Keypad */}
       <div className="grid w-64 grid-cols-3 gap-3">
@@ -110,7 +107,7 @@ export function PinLock() {
                 key={i}
                 onClick={handleBackspace}
                 className="flex h-16 items-center justify-center rounded-xl text-xl text-muted active:bg-panel-2"
-                aria-label="Cofnij"
+                aria-label={t.common.back}
               >
                 ⌫
               </button>
@@ -133,7 +130,7 @@ export function PinLock() {
         onClick={handleForgot}
         className="mt-8 text-sm text-muted underline-offset-2 hover:underline"
       >
-        Zapomniałem PIN-u
+        {t.pinLock.forgot}
       </button>
     </div>
   );

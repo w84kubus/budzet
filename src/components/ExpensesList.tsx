@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { formatAmount } from "@/domain/money";
 import { pluralTransakcje } from "@/lib/format";
 import { getCategoryById, EXPENSE_CATEGORIES } from "@/domain/constants";
+import { useTranslation } from "@/lib/i18n";
 import type {
   Transaction,
   FixedExpenseDef,
@@ -30,16 +31,6 @@ type Filter = {
   onlyImpulse: boolean;
 };
 
-const TRANSACTION_KIND_LABELS: Record<string, string> = {
-  income: "Przychód",
-  fixedExpense: "Wydatek stały",
-  envelopeExpense: "Wydatek z koperty",
-  allocation: "Alokacja",
-  envelopeTransfer: "Transfer",
-  withdrawal: "Wypłata z koperty",
-  adjustment: "Korekta",
-};
-
 export function ExpensesList({
   transactions,
   allTransactions,
@@ -49,6 +40,18 @@ export function ExpensesList({
   activePeriodId,
   onDelete,
 }: Props) {
+  const { t, language } = useTranslation();
+
+  const kindLabels: Record<string, string> = useMemo(() => ({
+    income: t.transactions.incomeLabel,
+    fixedExpense: t.transactions.fixedExpenseLabel,
+    envelopeExpense: t.transactions.envelopeExpense,
+    allocation: t.transactions.allocation,
+    envelopeTransfer: t.transactions.envelopeTransfer,
+    withdrawal: t.transactions.withdrawal,
+    adjustment: t.transactions.adjustment,
+  }), [t]);
+
   const [filter, setFilter] = useState<Filter>({
     periodId: activePeriodId,
     search: "",
@@ -95,33 +98,33 @@ export function ExpensesList({
       ? allTransactions
       : (filter.periodId === activePeriodId
           ? transactions
-          : allTransactions.filter((t) => t.periodId === filter.periodId));
+          : allTransactions.filter((tx) => tx.periodId === filter.periodId));
 
   const filtered = useMemo(() => {
     let result = [...sourceTxs];
 
     // Only expense-like kinds by default
     result = result.filter(
-      (t) =>
-        t.kind === "fixedExpense" ||
-        t.kind === "envelopeExpense" ||
-        t.kind === "income" ||
-        t.kind === "allocation" ||
-        t.kind === "withdrawal" ||
-        t.kind === "envelopeTransfer" ||
-        t.kind === "adjustment"
+      (tx) =>
+        tx.kind === "fixedExpense" ||
+        tx.kind === "envelopeExpense" ||
+        tx.kind === "income" ||
+        tx.kind === "allocation" ||
+        tx.kind === "withdrawal" ||
+        tx.kind === "envelopeTransfer" ||
+        tx.kind === "adjustment"
     );
 
     if (filter.search) {
       const q = filter.search.toLowerCase();
-      result = result.filter((t) => {
-        const note = t.note?.toLowerCase() ?? "";
-        const amount = formatAmount(t.amount).toLowerCase();
-        const env = t.envelopeId
-          ? envelopeMap.get(t.envelopeId)?.name.toLowerCase() ?? ""
+      result = result.filter((tx) => {
+        const note = tx.note?.toLowerCase() ?? "";
+        const amount = formatAmount(tx.amount).toLowerCase();
+        const env = tx.envelopeId
+          ? envelopeMap.get(tx.envelopeId)?.name.toLowerCase() ?? ""
           : "";
-        const def = t.fixedExpenseDefId
-          ? defMap.get(t.fixedExpenseDefId)?.name.toLowerCase() ?? ""
+        const def = tx.fixedExpenseDefId
+          ? defMap.get(tx.fixedExpenseDefId)?.name.toLowerCase() ?? ""
           : "";
         return (
           note.includes(q) ||
@@ -133,18 +136,18 @@ export function ExpensesList({
     }
 
     if (filter.envelopeId) {
-      result = result.filter((t) => t.envelopeId === filter.envelopeId);
+      result = result.filter((tx) => tx.envelopeId === filter.envelopeId);
     }
     if (filter.fixedDefId) {
       result = result.filter(
-        (t) => t.fixedExpenseDefId === filter.fixedDefId
+        (tx) => tx.fixedExpenseDefId === filter.fixedDefId
       );
     }
     if (filter.categoryId) {
-      result = result.filter((t) => t.subcategory === filter.categoryId);
+      result = result.filter((tx) => tx.subcategory === filter.categoryId);
     }
     if (filter.onlyImpulse) {
-      result = result.filter((t) => t.isImpulse);
+      result = result.filter((tx) => tx.isImpulse);
     }
 
     // Sort by date desc, then createdAt desc
@@ -203,14 +206,15 @@ export function ExpensesList({
   // Flatten for virtualization
   const visibleGroups = grouped.slice(0, visibleCount);
 
+  const dateLocale = language === "pl" ? "pl-PL" : "en-US";
+
   const formatGroupDate = (dateStr: string) => {
     const d = new Date(dateStr + "T00:00:00");
-    const dayNames = ["Ndz", "Pon", "Wt", "Śr", "Czw", "Pt", "Sob"];
-    const monthNames = [
-      "sty", "lut", "mar", "kwi", "maj", "cze",
-      "lip", "sie", "wrz", "paź", "lis", "gru",
-    ];
-    return `${dayNames[d.getDay()]}, ${d.getDate()} ${monthNames[d.getMonth()]}`;
+    return d.toLocaleDateString(dateLocale, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
   };
 
   const getLabel = (tx: Transaction) => {
@@ -218,24 +222,24 @@ export function ExpensesList({
       if (!tx.envelopeId) {
         if (tx.subcategory) {
           const cat = getCategoryById(tx.subcategory);
-          return `${cat.emoji} ${cat.name}`;
+          return `${cat.emoji} ${t.categories[cat.id] ?? cat.name}`;
         }
-        return "💳 Konto główne";
+        return t.transactions.mainAccount;
       }
       const env = envelopeMap.get(tx.envelopeId);
-      return env ? `${env.emoji} ${env.name}` : "Koperta";
+      return env ? `${env.emoji} ${env.name}` : t.envelopes.envelope;
     }
     if (tx.kind === "fixedExpense" && tx.fixedExpenseDefId) {
       const def = defMap.get(tx.fixedExpenseDefId);
-      return def ? `📌 ${def.name}` : "Wydatek stały";
+      return def ? `📌 ${def.name}` : t.transactions.fixedExpenseLabel;
     }
     if (tx.kind === "allocation" && tx.envelopeId) {
       const env = envelopeMap.get(tx.envelopeId);
-      return env ? `→ ${env.emoji} ${env.name}` : "Alokacja";
+      return env ? `→ ${env.emoji} ${env.name}` : t.transactions.allocation;
     }
     if (tx.kind === "withdrawal" && tx.envelopeId) {
       const env = envelopeMap.get(tx.envelopeId);
-      return env ? `← ${env.emoji} ${env.name}` : "Wypłata";
+      return env ? `← ${env.emoji} ${env.name}` : t.transactions.withdrawal;
     }
     if (tx.kind === "envelopeTransfer") {
       const src = tx.envelopeId ? envelopeMap.get(tx.envelopeId) : null;
@@ -244,7 +248,7 @@ export function ExpensesList({
         : null;
       return `${src?.emoji ?? "?"} → ${tgt?.emoji ?? "?"}`;
     }
-    return TRANSACTION_KIND_LABELS[tx.kind] ?? tx.kind;
+    return kindLabels[tx.kind] ?? tx.kind;
   };
 
   const getAmountSign = (kind: string) => {
@@ -293,7 +297,7 @@ export function ExpensesList({
       <div className="safe-top pt-2 pb-2">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-title font-semibold text-text">
-            Wydatki
+            {t.expensesList.title}
           </h1>
           <button
             onClick={() => setShowFilters(!showFilters)}
@@ -303,7 +307,7 @@ export function ExpensesList({
                 : "bg-panel text-muted"
             }`}
           >
-            Filtry
+            {t.expensesList.filters}
           </button>
         </div>
       </div>
@@ -314,7 +318,7 @@ export function ExpensesList({
           type="text"
           value={filter.search}
           onChange={(e) => setFilter((f) => ({ ...f, search: e.target.value }))}
-          placeholder="Szukaj: kwota, notatka, kategoria…"
+          placeholder={t.expensesList.searchPlaceholder}
           className="w-full rounded-xl border border-line bg-panel px-4 py-2.5 text-sm text-text placeholder:text-muted/40 focus:border-brass/40 focus:outline-none"
         />
       </div>
@@ -324,7 +328,7 @@ export function ExpensesList({
         <div className="mb-3 space-y-3 rounded-xl bg-panel p-4">
           {/* Period selector */}
           <div>
-            <label className="mb-1 block text-micro text-muted">Okres</label>
+            <label className="mb-1 block text-micro text-muted">{t.expensesList.period}</label>
             <select
               value={filter.periodId}
               onChange={(e) =>
@@ -332,7 +336,7 @@ export function ExpensesList({
               }
               className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2 text-caption text-text focus:border-brass/40 focus:outline-none"
             >
-              <option value="__all__">Wszystkie okresy</option>
+              <option value="__all__">{t.expensesList.allPeriods}</option>
               {periods
                 .slice()
                 .sort((a, b) => b.startDate.localeCompare(a.startDate))
@@ -347,7 +351,7 @@ export function ExpensesList({
           {/* Envelope filter */}
           <div>
             <label className="mb-1 block text-micro text-muted">
-              Koperta
+              {t.envelopes.title}
             </label>
             <select
               value={filter.envelopeId ?? ""}
@@ -359,7 +363,7 @@ export function ExpensesList({
               }
               className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2 text-caption text-text focus:border-brass/40 focus:outline-none"
             >
-              <option value="">Wszystkie</option>
+              <option value="">{t.common.all}</option>
               {activeEnvelopes.map((e) => (
                 <option key={e.id} value={e.id}>
                   {e.emoji} {e.name}
@@ -371,7 +375,7 @@ export function ExpensesList({
           {/* Fixed expense filter */}
           <div>
             <label className="mb-1 block text-micro text-muted">
-              Wydatek stały
+              {t.fixed.title}
             </label>
             <select
               value={filter.fixedDefId ?? ""}
@@ -383,7 +387,7 @@ export function ExpensesList({
               }
               className="w-full rounded-lg border border-line bg-panel-2 px-3 py-2 text-caption text-text focus:border-brass/40 focus:outline-none"
             >
-              <option value="">Wszystkie</option>
+              <option value="">{t.common.all}</option>
               {activeDefs.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -395,7 +399,7 @@ export function ExpensesList({
           {/* Category filter - chips */}
           <div>
             <label className="mb-1.5 block text-micro text-muted">
-              Kategoria
+              {t.expense.category}
             </label>
             <div className="flex flex-wrap gap-1.5">
               {EXPENSE_CATEGORIES.map((cat) => (
@@ -413,7 +417,7 @@ export function ExpensesList({
                       : "bg-panel-2 text-muted hover:text-text"
                   }`}
                 >
-                  {cat.emoji} {cat.name}
+                  {cat.emoji} {t.categories[cat.id] ?? cat.name}
                 </button>
               ))}
             </div>
@@ -429,7 +433,7 @@ export function ExpensesList({
               }
               className="h-4 w-4 rounded border-line accent-brass"
             />
-            <span className="text-caption text-text">Tylko impulsy ⚡</span>
+            <span className="text-caption text-text">{t.expensesList.onlyImpulse}</span>
           </label>
 
           {/* Reset */}
@@ -446,7 +450,7 @@ export function ExpensesList({
             }
             className="text-micro text-muted hover:text-text"
           >
-            Wyczyść filtry
+            {t.expensesList.clearFilters}
           </button>
         </div>
       )}
@@ -462,8 +466,8 @@ export function ExpensesList({
           <div className="rounded-xl bg-panel p-8 text-center">
             <p className="text-sm text-muted">
               {filter.search || filter.envelopeId || filter.fixedDefId || filter.categoryId || filter.onlyImpulse
-                ? "Brak wyników dla wybranych filtrów."
-                : "Brak transakcji w tym okresie."}
+                ? t.expensesList.noResults
+                : t.expensesList.noExpenses}
             </p>
           </div>
         ) : (
@@ -476,7 +480,7 @@ export function ExpensesList({
                 </span>
                 {group.total > 0 && (
                   <span className="font-mono text-micro tabular-nums text-muted">
-                    −{formatAmount(group.total)} zł
+                    −{formatAmount(group.total)} {t.common.zl}
                   </span>
                 )}
               </div>
@@ -499,7 +503,7 @@ export function ExpensesList({
                               : "bg-bad/20 text-bad"
                           }`}
                         >
-                          {deleteConfirm === tx.id ? "Na pewno?" : "Usuń"}
+                          {deleteConfirm === tx.id ? t.expensesList.deleteConfirmText : t.common.delete}
                         </button>
                       </div>
                     )}
@@ -531,7 +535,7 @@ export function ExpensesList({
                         )}`}
                       >
                         {getAmountSign(tx.kind)}
-                        {formatAmount(tx.amount)} zł
+                        {formatAmount(tx.amount)} {t.common.zl}
                       </span>
                     </div>
                   </div>
@@ -545,7 +549,7 @@ export function ExpensesList({
         {visibleGroups.length < grouped.length && (
           <div ref={sentinelRef} className="flex justify-center py-4">
             <div className="animate-pulse text-micro text-muted">
-              Ładowanie…
+              {t.common.loading}
             </div>
           </div>
         )}

@@ -7,6 +7,7 @@ import {
   calculateDaysUntilPayday,
 } from "@/domain/calculations";
 import type { Transaction, FixedExpenseInstance, Period } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   period: Period;
@@ -23,6 +24,7 @@ export function MainIndicator({
   paydayDay,
   today,
 }: Props) {
+  const { t } = useTranslation();
   const freeFunds = calculateFreeFunds(transactions, fixedExpenseInstances);
   const daysLeft = calculateDaysUntilPayday(
     today,
@@ -62,7 +64,7 @@ export function MainIndicator({
         <div className="relative">
           <div className="mb-1 text-center">
             <span className="text-caption font-medium uppercase tracking-wider text-muted">
-              Wolne środki
+              {t.dashboard.freeFunds}
             </span>
           </div>
           <div className="mb-3 text-center">
@@ -81,17 +83,17 @@ export function MainIndicator({
               }`}
               style={{ fontSize: "clamp(0.875rem, 4vw, 1.75rem)" }}
             >
-              zł
+              {t.common.zl}
             </span>
           </div>
 
           {daysLeft > 0 && (
             <p className="mb-5 text-center text-body text-muted">
-              Możesz wydawać ok.{" "}
+              {t.dashboard.dailyAllowance}{" "}
               <span className="font-mono text-body font-medium text-text tabular-nums">
-                {formatAmount(Math.max(0, daily))} zł
+                {formatAmount(Math.max(0, daily))} {t.common.zl}
               </span>{" "}
-              dziennie
+              {t.dashboard.dailyAllowanceSuffix}
             </p>
           )}
 
@@ -115,8 +117,8 @@ export function MainIndicator({
             />
           </div>
           <div className="mt-2 flex justify-between text-micro text-muted/50">
-            <span>początek okresu</span>
-            <span>wypłata</span>
+            <span>{t.dashboard.periodStart}</span>
+            <span>{t.dashboard.payday}</span>
           </div>
         </div>
       </div>
@@ -126,19 +128,19 @@ export function MainIndicator({
         <div className="border-r border-line px-5 py-4">
           <div className="mb-1 flex items-center gap-1.5">
             <div className="h-2 w-2 rounded-full bg-good" />
-            <span className="text-micro text-muted">Przychód</span>
+            <span className="text-micro text-muted">{t.dashboard.income}</span>
           </div>
           <span className="font-mono text-sm font-medium tabular-nums text-text">
-            {formatAmount(income)} zł
+            {formatAmount(income)} {t.common.zl}
           </span>
         </div>
         <div className="px-5 py-4">
           <div className="mb-1 flex items-center gap-1.5">
             <div className="h-2 w-2 rounded-full bg-bad" />
-            <span className="text-micro text-muted">Wydano</span>
+            <span className="text-micro text-muted">{t.dashboard.spent}</span>
           </div>
           <span className="font-mono text-sm font-medium tabular-nums text-text">
-            {formatAmount(spent)} zł
+            {formatAmount(spent)} {t.common.zl}
           </span>
         </div>
       </div>

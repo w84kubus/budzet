@@ -3,6 +3,7 @@
 import { formatAmount } from "@/domain/money";
 import { calculateAllEnvelopeBalances } from "@/domain/calculations";
 import type { Envelope, Transaction } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   envelopes: Envelope[];
@@ -35,6 +36,7 @@ const amountColors = {
 } as const;
 
 export function EnvelopeTiles({ envelopes, allTransactions, onAdd }: Props) {
+  const { t } = useTranslation();
   const active = envelopes.filter((e) => !e.archived);
   const balances = calculateAllEnvelopeBalances(
     active.map((e) => e.id),
@@ -54,7 +56,7 @@ export function EnvelopeTiles({ envelopes, allTransactions, onAdd }: Props) {
     <section>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-caption font-semibold uppercase tracking-wider text-muted">
-          Koperty
+          {t.envelopes.title}
         </h2>
         {onAdd && (
           <button
@@ -65,17 +67,17 @@ export function EnvelopeTiles({ envelopes, allTransactions, onAdd }: Props) {
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M7 3V11M3 7H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
-            Dodaj
+            {t.envelopes.add}
           </button>
         )}
       </div>
 
       {sorted.length === 0 ? (
         <div className="rounded-xl bg-panel p-5 text-center">
-          <p className="text-sm text-muted">Brak kopert.</p>
+          <p className="text-sm text-muted">{t.envelopes.empty}</p>
           {onAdd && (
             <button onClick={onAdd} className="mt-2 text-caption font-medium text-brass">
-              Dodaj pierwszą
+              {t.envelopes.addFirst}
             </button>
           )}
         </div>
@@ -138,7 +140,7 @@ export function EnvelopeTiles({ envelopes, allTransactions, onAdd }: Props) {
                         state === "over" ? "text-bad/60" : "text-muted"
                       }`}
                     >
-                      zł
+                      {t.common.zl}
                     </span>
                   </div>
                 </div>

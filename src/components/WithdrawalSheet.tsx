@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { AmountInput } from "@/components/ui/AmountInput";
 import type { Envelope, Transaction } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -31,6 +32,7 @@ export function WithdrawalSheet({
   onClose,
   onSave,
 }: Props) {
+  const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -73,13 +75,13 @@ export function WithdrawalSheet({
 
         <div className="px-5 pb-4">
           <h2 className="mb-4 font-display text-body-lg font-semibold text-text">
-            Wyjmij z koperty
+            {t.sheets.withdrawal.title}
           </h2>
 
           {/* Envelope picker */}
           <div className="mb-4">
             <label className="mb-1.5 block text-caption font-medium text-muted">
-              Koperta
+              {t.envelopes.title}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {active.map((env) => {
@@ -108,7 +110,7 @@ export function WithdrawalSheet({
                         bal < 0 ? "text-bad" : "text-muted/60"
                       }`}
                     >
-                      {formatAmount(bal)} zł
+                      {formatAmount(bal)} {t.common.zl}
                     </span>
                   </button>
                 );
@@ -119,14 +121,14 @@ export function WithdrawalSheet({
           {/* Selected info */}
           {selected && (
             <p className="mb-3 text-micro text-muted">
-              Saldo: {formatAmount(selectedBalance)} zł
+              {t.envelopes.balance}: {formatAmount(selectedBalance)} {t.common.zl}
             </p>
           )}
 
           {/* Amount */}
           <div className="mb-3">
             <AmountInput
-              label="Kwota"
+              label={t.sheets.withdrawal.amount}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0,00"
@@ -134,22 +136,12 @@ export function WithdrawalSheet({
             />
           </div>
 
-          {/* Note */}
-          <div className="mb-4">
-            <Input
-              label="Powód (opcjonalnie)"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="np. Pilny wydatek"
-            />
-          </div>
-
           <div className="flex gap-3">
             <Button variant="secondary" fullWidth onClick={onClose}>
-              Anuluj
+              {t.common.cancel}
             </Button>
             <Button fullWidth onClick={handleSave} disabled={!canSave}>
-              Wyjmij
+              {t.sheets.withdrawal.submit}
             </Button>
           </div>
         </div>

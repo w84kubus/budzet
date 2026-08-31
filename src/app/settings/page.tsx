@@ -24,6 +24,8 @@ import type { BackupData } from "@/domain/export";
 import { ENVELOPE_EMOJI_OPTIONS } from "@/domain/constants";
 import { sanitize, validateAmount, validatePassword } from "@/lib/validation";
 import type { Envelope, FixedExpenseDef } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
+import type { Language } from "@/lib/i18n/types";
 
 function parseAmountInput(val: string): number {
   const cleaned = val.replace(",", ".").trim();
@@ -36,6 +38,7 @@ function parseAmountInput(val: string): number {
 export default function SettingsPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
+  const { t, language, setLanguage } = useTranslation();
   const budgetId = user?.uid ?? null;
   useBudgetData(budgetId);
 
@@ -137,17 +140,17 @@ export default function SettingsPage() {
       try {
         const data = JSON.parse(reader.result as string) as BackupData;
         if (!data.version || !data.settings || !data.periods) {
-          setImportError("Nieprawidłowy format pliku.");
+          setImportError(t.settings.importInvalidFormat);
           return;
         }
         setImportData(data);
         setImportError(null);
       } catch {
-        setImportError("Nie udało się odczytać pliku JSON.");
+        setImportError(t.settings.importReadError);
       }
     };
     reader.readAsText(file);
-  }, []);
+  }, [t]);
 
   const handleToggleArchiveDef = useCallback(
     async (def: FixedExpenseDef) => {
@@ -195,11 +198,11 @@ export default function SettingsPage() {
       return;
     }
     if (newPass !== newPassConfirm) {
-      setPassError("Nowe hasla nie sa identyczne.");
+      setPassError(t.settings.passwordsMismatch);
       return;
     }
     if (currentPass === newPass) {
-      setPassError("Nowe haslo musi byc inne niz obecne.");
+      setPassError(t.settings.passwordMustDiffer);
       return;
     }
 
@@ -217,18 +220,18 @@ export default function SettingsPage() {
     } catch (err) {
       const code = (err as { code?: string }).code;
       if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
-        setPassError("Obecne haslo jest nieprawidlowe.");
+        setPassError(t.settings.wrongPassword);
       } else if (code === "auth/weak-password") {
-        setPassError("Nowe haslo jest za slabe.");
+        setPassError(t.validation.passwordTooShort.replace("{min}", "8"));
       } else if (code === "auth/too-many-requests") {
-        setPassError("Za duzo prob. Sprobuj pozniej.");
+        setPassError(t.auth.login.tooManyAttempts);
       } else {
-        setPassError("Nie udalo sie zmienic hasla. Sprobuj ponownie.");
+        setPassError(t.settings.passwordChangeError);
       }
     } finally {
       setPassLoading(false);
     }
-  }, [currentPass, newPass, newPassConfirm]);
+  }, [currentPass, newPass, newPassConfirm, t]);
 
   const handleLogout = useCallback(async () => {
     await signOut();
@@ -238,7 +241,7 @@ export default function SettingsPage() {
   if (loading || !isDataLoaded) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="animate-pulse text-muted">Ładowanie…</div>
+        <div className="animate-pulse text-muted">{t.common.loading}</div>
       </div>
     );
   }
@@ -248,8 +251,9 @@ export default function SettingsPage() {
   const activeEnvelopes = envelopes.filter((e) => !e.archived);
   const archivedEnvelopes = envelopes.filter((e) => e.archived);
 
+  const dateLocale = language === "pl" ? "pl-PL" : "en-US";
   const lastBackup = settings?.lastBackupAt
-    ? new Date(settings.lastBackupAt).toLocaleDateString("pl-PL")
+    ? new Date(settings.lastBackupAt).toLocaleDateString(dateLocale)
     : null;
   const daysSinceBackup = settings?.lastBackupAt
     ? Math.floor(
@@ -263,19 +267,39 @@ export default function SettingsPage() {
         <button
           onClick={() => router.push("/dashboard")}
           className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-panel hover:text-text"
+          aria-label={t.common.back}
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
         <h1 className="font-display text-title font-semibold text-text">
-          Ustawienia
+          {t.settings.title}
         </h1>
       </div>
 
+      {/* ── Language ── */}
+      <Section title={t.settings.language}>
+        <div className="flex gap-2">
+          {(["pl", "en"] as Language[]).map((lang) => (
+            <button
+              key={lang}
+              onClick={() => setLanguage(lang)}
+              className={`rounded-xl px-5 py-2.5 text-sm font-medium transition-colors ${
+                language === lang
+                  ? "bg-brass/15 text-brass ring-1 ring-brass/40"
+                  : "bg-panel-2 text-muted hover:text-text"
+              }`}
+            >
+              {lang === "pl" ? "🇵🇱 Polski" : "🇬🇧 English"}
+            </button>
+          ))}
+        </div>
+      </Section>
+
       {/* ── General ── */}
-      <Section title="Ogólne">
-        <Row label="Dzień wypłaty">
+      <Section title={t.settings.general}>
+        <Row label={t.settings.payday}>
           <input
             type="number"
             min="1"
@@ -289,10 +313,10 @@ export default function SettingsPage() {
       </Section>
 
       {/* ── Fixed Expenses ── */}
-      <Section title="Wydatki stałe">
+      <Section title={t.settings.fixedExpenses}>
         {activeDefs.length === 0 ? (
           <p className="py-3 text-center text-caption text-muted">
-            Brak aktywnych wydatków stałych.
+            {t.settings.noActiveFixed}
           </p>
         ) : (
           <div className="space-y-1">
@@ -300,6 +324,7 @@ export default function SettingsPage() {
               <EditableDefRow
                 key={def.id}
                 def={def}
+                t={t}
                 onSaveName={(name) => {
                   if (budgetId) updateFixedExpenseDef(budgetId, def.id, { name });
                 }}
@@ -315,7 +340,7 @@ export default function SettingsPage() {
         {archivedDefs.length > 0 && (
           <div className="mt-3 border-t border-line pt-3">
             <p className="mb-2 text-micro uppercase tracking-wider text-muted">
-              Zarchiwizowane
+              {t.settings.archived}
             </p>
             {archivedDefs.map((def) => (
               <div
@@ -329,7 +354,7 @@ export default function SettingsPage() {
                   onClick={() => handleToggleArchiveDef(def)}
                   className="text-micro text-muted hover:text-good"
                 >
-                  Przywróć
+                  {t.settings.restore}
                 </button>
               </div>
             ))}
@@ -338,10 +363,10 @@ export default function SettingsPage() {
       </Section>
 
       {/* ── Envelopes ── */}
-      <Section title="Koperty">
+      <Section title={t.settings.envelopesSection}>
         {activeEnvelopes.length === 0 ? (
           <p className="py-3 text-center text-caption text-muted">
-            Brak aktywnych kopert.
+            {t.settings.noActiveEnvelopes}
           </p>
         ) : (
           <div className="space-y-1">
@@ -349,6 +374,7 @@ export default function SettingsPage() {
               <EditableEnvelopeRow
                 key={env.id}
                 env={env}
+                t={t}
                 onSaveEmoji={(emoji) => {
                   if (budgetId) updateEnvelope(budgetId, env.id, { emoji });
                 }}
@@ -367,7 +393,7 @@ export default function SettingsPage() {
         {archivedEnvelopes.length > 0 && (
           <div className="mt-3 border-t border-line pt-3">
             <p className="mb-2 text-micro uppercase tracking-wider text-muted">
-              Zarchiwizowane
+              {t.settings.archived}
             </p>
             {archivedEnvelopes.map((env) => (
               <div
@@ -381,7 +407,7 @@ export default function SettingsPage() {
                   onClick={() => handleToggleArchiveEnvelope(env)}
                   className="text-micro text-muted hover:text-good"
                 >
-                  Przywróć
+                  {t.settings.restore}
                 </button>
               </div>
             ))}
@@ -390,23 +416,23 @@ export default function SettingsPage() {
       </Section>
 
       {/* ── PIN ── */}
-      <Section title="Blokada PIN">
+      <Section title={t.settings.pin}>
         {settings?.pinHash ? (
           <div className="space-y-3">
-            <p className="text-caption text-good">PIN aktywny ✓</p>
+            <p className="text-caption text-good">{t.settings.pinActive}</p>
             {pinMode === "idle" && (
               <div className="flex gap-2">
                 <button
                   onClick={() => setPinMode("change")}
                   className="rounded-lg bg-panel-2 px-3 py-2 text-caption text-muted hover:text-text"
                 >
-                  Zmień PIN
+                  {t.settings.changePin}
                 </button>
                 <button
                   onClick={() => setPinMode("remove")}
                   className="rounded-lg bg-panel-2 px-3 py-2 text-caption text-muted hover:text-bad"
                 >
-                  Wyłącz PIN
+                  {t.settings.disablePin}
                 </button>
               </div>
             )}
@@ -416,7 +442,7 @@ export default function SettingsPage() {
                   type="password"
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="Nowy PIN"
+                  placeholder={t.settings.newPin}
                   className="w-32 rounded-lg border border-line bg-panel-2 px-3 py-2 text-center font-mono text-body text-text focus:border-brass/40 focus:outline-none"
                   autoFocus
                 />
@@ -425,30 +451,30 @@ export default function SettingsPage() {
                   disabled={pinInput.length < 4}
                   className="rounded-lg bg-brass px-4 py-2 text-caption font-semibold text-white disabled:opacity-30"
                 >
-                  Zapisz
+                  {t.common.save}
                 </button>
                 <button
                   onClick={() => { setPinMode("idle"); setPinInput(""); }}
                   className="text-micro text-muted"
                 >
-                  Anuluj
+                  {t.common.cancel}
                 </button>
               </div>
             )}
             {pinMode === "remove" && (
               <div className="flex items-center gap-2">
-                <span className="text-caption text-bad">Na pewno wyłączyć?</span>
+                <span className="text-caption text-bad">{t.settings.confirmDisablePin}</span>
                 <button
                   onClick={handleRemovePin}
                   className="rounded-lg bg-bad px-4 py-2 text-caption font-semibold text-white"
                 >
-                  Wyłącz
+                  {t.settings.disablePin}
                 </button>
                 <button
                   onClick={() => setPinMode("idle")}
                   className="text-micro text-muted"
                 >
-                  Anuluj
+                  {t.common.cancel}
                 </button>
               </div>
             )}
@@ -460,7 +486,7 @@ export default function SettingsPage() {
                 onClick={() => setPinMode("set")}
                 className="rounded-lg bg-panel-2 px-4 py-2 text-caption text-muted hover:text-text"
               >
-                Ustaw PIN
+                {t.settings.setPin}
               </button>
             ) : (
               <div className="flex items-center gap-2">
@@ -468,7 +494,7 @@ export default function SettingsPage() {
                   type="password"
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="PIN (min. 4 cyfry)"
+                  placeholder={t.settings.pinPlaceholder}
                   className="w-40 rounded-lg border border-line bg-panel-2 px-3 py-2 text-center font-mono text-body text-text focus:border-brass/40 focus:outline-none"
                   autoFocus
                 />
@@ -477,13 +503,13 @@ export default function SettingsPage() {
                   disabled={pinInput.length < 4}
                   className="rounded-lg bg-brass px-4 py-2 text-caption font-semibold text-white disabled:opacity-30"
                 >
-                  Zapisz
+                  {t.common.save}
                 </button>
                 <button
                   onClick={() => { setPinMode("idle"); setPinInput(""); }}
                   className="text-micro text-muted"
                 >
-                  Anuluj
+                  {t.common.cancel}
                 </button>
               </div>
             )}
@@ -492,26 +518,26 @@ export default function SettingsPage() {
       </Section>
 
       {/* ── Export ── */}
-      <Section title="Eksport">
+      <Section title={t.settings.export_}>
         <div className="space-y-3">
           <button
             onClick={handleExportCSV}
             disabled={allTransactions.length === 0}
             className="w-full rounded-xl bg-panel-2 py-3 text-sm font-medium text-text transition-colors hover:bg-line disabled:text-muted/30"
           >
-            📄 Eksportuj CSV (transakcje)
+            📄 {t.settings.exportCsv}
           </button>
           <button
             onClick={handleExportJSON}
             className="w-full rounded-xl bg-panel-2 py-3 text-sm font-medium text-text transition-colors hover:bg-line"
           >
-            💾 Pobierz kopię zapasową (JSON)
+            💾 {t.settings.exportJson}
           </button>
           {lastBackup && (
             <p className={`text-micro ${daysSinceBackup !== null && daysSinceBackup > 30 ? "text-bad" : "text-muted"}`}>
-              Ostatnia kopia: {lastBackup}
+              {t.settings.lastBackup}: {lastBackup}
               {daysSinceBackup !== null && daysSinceBackup > 30 && (
-                <span className="ml-1">⚠ ponad 30 dni temu</span>
+                <span className="ml-1">{t.settings.backupOld}</span>
               )}
             </p>
           )}
@@ -519,7 +545,7 @@ export default function SettingsPage() {
       </Section>
 
       {/* ── Import ── */}
-      <Section title="Import">
+      <Section title={t.settings.import_}>
         <div className="space-y-3">
           <input
             ref={fileRef}
@@ -532,7 +558,7 @@ export default function SettingsPage() {
             onClick={() => fileRef.current?.click()}
             className="w-full rounded-xl bg-panel-2 py-3 text-sm font-medium text-text transition-colors hover:bg-line"
           >
-            📂 Wczytaj kopię zapasową
+            📂 {t.settings.importJson}
           </button>
           {importError && (
             <p className="text-caption text-bad">{importError}</p>
@@ -540,34 +566,34 @@ export default function SettingsPage() {
           {importData && (
             <div className="rounded-xl border border-line bg-panel-2 p-4">
               <p className="mb-2 text-sm font-medium text-text">
-                Podgląd importu
+                {t.settings.importPreview}
               </p>
               <div className="space-y-1 text-caption text-muted">
-                <p>{importData.transactions.length} transakcji</p>
-                <p>{importData.envelopes.length} kopert</p>
-                <p>{importData.periods.length} okresów</p>
-                <p>{importData.fixedExpenseDefs.length} wydatków stałych</p>
+                <p>{importData.transactions.length} {t.settings.transactionsCount}</p>
+                <p>{importData.envelopes.length} {t.settings.envelopesCount}</p>
+                <p>{importData.periods.length} {t.settings.periodsCount}</p>
+                <p>{importData.fixedExpenseDefs.length} {t.settings.fixedCount}</p>
                 <p className="text-micro text-muted/50">
-                  Wyeksportowano: {new Date(importData.exportedAt).toLocaleString("pl-PL")}
+                  {t.settings.exportedAt}: {new Date(importData.exportedAt).toLocaleString(dateLocale)}
                 </p>
               </div>
 
               <div className="mt-4">
                 <p className="mb-1 text-micro text-bad">
-                  Wpisz ZASTĄP żeby potwierdzić nadpisanie danych:
+                  {t.settings.importConfirmHint}
                 </p>
                 <input
                   type="text"
                   value={confirmWord}
                   onChange={(e) => setConfirmWord(e.target.value)}
-                  placeholder="ZASTĄP"
+                  placeholder={t.settings.importConfirmWord}
                   className="w-full rounded-lg border border-line bg-ink px-3 py-2 text-center font-mono text-sm text-text focus:border-bad/40 focus:outline-none"
                 />
                 <button
-                  disabled={confirmWord !== "ZASTĄP"}
+                  disabled={confirmWord !== t.settings.importConfirmWord}
                   className="mt-3 w-full rounded-xl bg-bad py-3 text-sm font-semibold text-white transition-all disabled:opacity-30"
                 >
-                  Zastąp dane (nieodwracalne)
+                  {t.settings.importConfirmButton}
                 </button>
                 <button
                   onClick={() => {
@@ -576,7 +602,7 @@ export default function SettingsPage() {
                   }}
                   className="mt-2 w-full text-center text-caption text-muted hover:text-text"
                 >
-                  Anuluj
+                  {t.common.cancel}
                 </button>
               </div>
             </div>
@@ -585,7 +611,7 @@ export default function SettingsPage() {
       </Section>
 
       {/* ── Print ── */}
-      <Section title="Wydruk">
+      <Section title={t.settings.print}>
         {periods.length > 0 && (
           <div className="space-y-2">
             {periods
@@ -598,7 +624,7 @@ export default function SettingsPage() {
                   className="flex w-full items-center justify-between rounded-lg bg-panel-2 px-3 py-2.5 text-caption transition-colors hover:bg-line"
                 >
                   <span className="text-text">{p.label}</span>
-                  <span className="text-muted">🖨 Drukuj</span>
+                  <span className="text-muted">{t.settings.printAction}</span>
                 </button>
               ))}
           </div>
@@ -606,7 +632,7 @@ export default function SettingsPage() {
       </Section>
 
       {/* ── Encryption ── */}
-      <Section title="Szyfrowanie E2E">
+      <Section title={t.settings.encryption}>
         {settings?.encryptionSalt ? (
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -615,10 +641,10 @@ export default function SettingsPage() {
                   <path d="M2 6L5 9L10 3" stroke="#4ADE80" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
-              <span className="text-caption text-good">Szyfrowanie aktywne</span>
+              <span className="text-caption text-good">{t.settings.encryptionActive}</span>
             </div>
             <p className="text-micro leading-relaxed text-muted">
-              Twoje kwoty, nazwy transakcji, koperty i wydatki stale sa zaszyfrowane kluczem wyprowadzonym z Twojego hasla. Nikt - nawet administrator bazy danych - nie moze ich odczytac.
+              {t.settings.encryptionDescription}
             </p>
           </div>
         ) : (
@@ -629,17 +655,17 @@ export default function SettingsPage() {
                   <path d="M3 3L9 9M9 3L3 9" stroke="#F87171" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
               </div>
-              <span className="text-caption text-bad">Szyfrowanie nieaktywne</span>
+              <span className="text-caption text-bad">{t.settings.encryptionInactive}</span>
             </div>
             <p className="text-micro text-muted">
-              Wyloguj sie i zaloguj ponownie, aby aktywowac szyfrowanie E2E.
+              {t.settings.encryptionReactivate}
             </p>
           </div>
         )}
       </Section>
 
       {/* ── Account ── */}
-      <Section title="Konto">
+      <Section title={t.settings.account}>
         <p className="mb-3 text-caption text-muted">{user?.email}</p>
 
         {/* Password change */}
@@ -648,21 +674,21 @@ export default function SettingsPage() {
             onClick={() => setShowPasswordChange(true)}
             className="mb-3 w-full rounded-xl bg-panel-2 py-3 text-sm font-medium text-text transition-colors hover:bg-line"
           >
-            🔑 Zmien haslo
+            🔑 {t.settings.changePassword}
           </button>
         ) : (
           <div className="mb-3 space-y-3 rounded-xl border border-line bg-panel-2 p-4">
-            <p className="text-sm font-medium text-text">Zmiana hasla</p>
+            <p className="text-sm font-medium text-text">{t.settings.changePassword}</p>
             {settings?.encryptionSalt && (
               <p className="text-micro text-muted">
-                Dane zostana ponownie zaszyfrowane nowym kluczem.
+                {t.settings.reencryptNote}
               </p>
             )}
             <input
               type="password"
               value={currentPass}
               onChange={(e) => setCurrentPass(e.target.value)}
-              placeholder="Obecne haslo"
+              placeholder={t.settings.currentPassword}
               autoComplete="current-password"
               className="w-full rounded-lg border border-line bg-ink px-3 py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-brass focus:outline-none"
             />
@@ -670,7 +696,7 @@ export default function SettingsPage() {
               type="password"
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
-              placeholder="Nowe haslo (min. 6 znakow)"
+              placeholder={t.settings.newPassword}
               autoComplete="new-password"
               className="w-full rounded-lg border border-line bg-ink px-3 py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-brass focus:outline-none"
             />
@@ -678,7 +704,7 @@ export default function SettingsPage() {
               type="password"
               value={newPassConfirm}
               onChange={(e) => setNewPassConfirm(e.target.value)}
-              placeholder="Powtorz nowe haslo"
+              placeholder={t.settings.confirmNewPassword}
               autoComplete="new-password"
               className="w-full rounded-lg border border-line bg-ink px-3 py-2.5 text-sm text-text placeholder:text-muted/50 focus:border-brass focus:outline-none"
             />
@@ -686,7 +712,7 @@ export default function SettingsPage() {
               <p className="text-caption text-bad">{passError}</p>
             )}
             {passSuccess && (
-              <p className="text-caption text-good">Haslo zmienione ✓</p>
+              <p className="text-caption text-good">{t.settings.passwordChanged}</p>
             )}
             <div className="flex gap-2">
               <button
@@ -694,7 +720,7 @@ export default function SettingsPage() {
                 disabled={passLoading || !currentPass || !newPass || !newPassConfirm}
                 className="flex-1 rounded-xl bg-brass py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-30"
               >
-                {passLoading ? "Zmieniam..." : "Zmien haslo"}
+                {passLoading ? t.settings.changingPassword : t.settings.changePasswordSubmit}
               </button>
               <button
                 onClick={() => {
@@ -707,7 +733,7 @@ export default function SettingsPage() {
                 }}
                 className="rounded-xl px-4 py-2.5 text-sm text-muted hover:text-text"
               >
-                Anuluj
+                {t.common.cancel}
               </button>
             </div>
           </div>
@@ -717,7 +743,7 @@ export default function SettingsPage() {
           onClick={handleLogout}
           className="w-full rounded-xl border border-line py-3 text-sm font-medium text-muted transition-colors hover:border-bad/30 hover:text-bad"
         >
-          Wyloguj sie
+          {t.settings.logout}
         </button>
       </Section>
     </div>
@@ -758,12 +784,14 @@ function Row({
 
 function EditableDefRow({
   def,
+  t,
   onSaveName,
   onSavePlanned,
   onArchive,
   onDelete,
 }: {
   def: FixedExpenseDef;
+  t: ReturnType<typeof useTranslation>["t"];
   onSaveName: (name: string) => void;
   onSavePlanned: (defaultPlanned: number) => void;
   onArchive: () => void;
@@ -842,13 +870,13 @@ function EditableDefRow({
             <button
               onClick={() => setEditingName(true)}
               className="text-left text-sm text-text hover:text-brass transition-colors"
-              title="Kliknij, aby edytować nazwę"
+              title={t.settings.clickToEdit}
             >
               {def.name}
             </button>
             {def.endDate && (
               <p className="text-micro text-muted/70">
-                do {def.endDate.replace("-", "/")}
+                → {def.endDate.replace("-", "/")}
               </p>
             )}
           </div>
@@ -878,9 +906,9 @@ function EditableDefRow({
           <button
             onClick={() => setEditingAmount(true)}
             className="font-mono text-micro tabular-nums text-muted hover:text-brass transition-colors"
-            title="Kliknij, aby edytować kwotę"
+            title={t.settings.clickToEdit}
           >
-            {formatAmount(def.defaultPlanned)} zł
+            {formatAmount(def.defaultPlanned)} {t.common.zl}
           </button>
         )}
       </div>
@@ -888,7 +916,7 @@ function EditableDefRow({
       {/* Actions */}
       {confirmDelete ? (
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="text-micro text-bad">Usunąć?</span>
+          <span className="text-micro text-bad">{t.settings.deleteConfirm}</span>
           <button
             onClick={() => {
               onDelete();
@@ -896,13 +924,13 @@ function EditableDefRow({
             }}
             className="rounded-md bg-bad/15 px-2 py-0.5 text-micro font-medium text-bad hover:bg-bad/25 transition-colors"
           >
-            Tak
+            {t.common.yes}
           </button>
           <button
             onClick={() => setConfirmDelete(false)}
             className="rounded-md px-2 py-0.5 text-micro text-muted hover:text-text transition-colors"
           >
-            Nie
+            {t.common.no}
           </button>
         </div>
       ) : (
@@ -910,14 +938,14 @@ function EditableDefRow({
           <button
             onClick={onArchive}
             className="rounded-md px-2 py-0.5 text-micro text-muted hover:text-text transition-colors"
-            title="Archiwizuj"
+            title={t.settings.archive}
           >
-            Archiwizuj
+            {t.settings.archive}
           </button>
           <button
             onClick={() => setConfirmDelete(true)}
             className="flex h-7 w-7 items-center justify-center rounded-md text-muted/50 hover:bg-bad/10 hover:text-bad transition-colors"
-            title="Usuń"
+            title={t.common.delete}
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
               <path d="M2.5 3.5H11.5M5.5 6V10M8.5 6V10M3.5 3.5L4 11.5C4 12.05 4.45 12.5 5 12.5H9C9.55 12.5 10 12.05 10 11.5L10.5 3.5M5 3.5V2C5 1.45 5.45 1 6 1H8C8.55 1 9 1.45 9 2V3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -931,6 +959,7 @@ function EditableDefRow({
 
 function EditableEnvelopeRow({
   env,
+  t,
   onSaveEmoji,
   onSaveName,
   onSavePlan,
@@ -938,6 +967,7 @@ function EditableEnvelopeRow({
   onDelete,
 }: {
   env: Envelope;
+  t: ReturnType<typeof useTranslation>["t"];
   onSaveEmoji: (emoji: string) => void;
   onSaveName: (name: string) => void;
   onSavePlan: (monthlyPlan: number) => void;
@@ -1015,7 +1045,7 @@ function EditableEnvelopeRow({
                 ? "bg-brass/15 ring-1 ring-brass/40"
                 : "hover:bg-panel-2"
             }`}
-            title="Zmień ikonę"
+            title={t.onboarding.changeIcon}
           >
             {env.emoji}
           </button>
@@ -1074,7 +1104,7 @@ function EditableEnvelopeRow({
             <button
               onClick={() => setEditingName(true)}
               className="text-left text-sm text-text hover:text-brass transition-colors"
-              title="Kliknij, aby edytować nazwę"
+              title={t.settings.clickToEdit}
             >
               {env.name}
             </button>
@@ -1104,9 +1134,9 @@ function EditableEnvelopeRow({
             <button
               onClick={() => setEditingPlan(true)}
               className="font-mono text-micro tabular-nums text-muted hover:text-brass transition-colors"
-              title="Kliknij, aby edytować kwotę"
+              title={t.settings.clickToEdit}
             >
-              {formatAmount(env.monthlyPlan)} zł
+              {formatAmount(env.monthlyPlan)} {t.common.zl}
             </button>
           )}
         </div>
@@ -1114,7 +1144,7 @@ function EditableEnvelopeRow({
         {/* Actions */}
         {confirmDelete ? (
           <div className="flex shrink-0 items-center gap-1.5">
-            <span className="text-micro text-bad">Usunąć?</span>
+            <span className="text-micro text-bad">{t.settings.deleteConfirm}</span>
             <button
               onClick={() => {
                 onDelete();
@@ -1122,13 +1152,13 @@ function EditableEnvelopeRow({
               }}
               className="rounded-md bg-bad/15 px-2 py-0.5 text-micro font-medium text-bad hover:bg-bad/25 transition-colors"
             >
-              Tak
+              {t.common.yes}
             </button>
             <button
               onClick={() => setConfirmDelete(false)}
               className="rounded-md px-2 py-0.5 text-micro text-muted hover:text-text transition-colors"
             >
-              Nie
+              {t.common.no}
             </button>
           </div>
         ) : (
@@ -1136,14 +1166,14 @@ function EditableEnvelopeRow({
             <button
               onClick={onArchive}
               className="rounded-md px-2 py-0.5 text-micro text-muted hover:text-text transition-colors"
-              title="Archiwizuj"
+              title={t.settings.archive}
             >
-              Archiwizuj
+              {t.settings.archive}
             </button>
             <button
               onClick={() => setConfirmDelete(true)}
               className="flex h-7 w-7 items-center justify-center rounded-md text-muted/50 hover:bg-bad/10 hover:text-bad transition-colors"
-              title="Usuń"
+              title={t.common.delete}
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path d="M2.5 3.5H11.5M5.5 6V10M8.5 6V10M3.5 3.5L4 11.5C4 12.05 4.45 12.5 5 12.5H9C9.55 12.5 10 12.05 10 11.5L10.5 3.5M5 3.5V2C5 1.45 5.45 1 6 1H8C8.55 1 9 1.45 9 2V3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />

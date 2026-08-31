@@ -18,6 +18,7 @@ import type {
   Envelope,
   TransferTask,
 } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -61,6 +62,7 @@ export function ClosePeriodWizard({
   onClose,
   onComplete,
 }: Props) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>("summary");
   const [newDate, setNewDate] = useState("");
   const [newIncome, setNewIncome] = useState("");
@@ -81,8 +83,8 @@ export function ClosePeriodWizard({
 
   // ── Summary calculations ──
   const totalIncome = transactions
-    .filter((t) => t.kind === "income")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tx) => tx.kind === "income")
+    .reduce((s, tx) => s + tx.amount, 0);
 
   const paidFixed = fixedExpenseInstances
     .filter((i) => i.isPaid)
@@ -94,12 +96,12 @@ export function ClosePeriodWizard({
   );
 
   const envelopeExpenses = transactions
-    .filter((t) => t.kind === "envelopeExpense")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tx) => tx.kind === "envelopeExpense")
+    .reduce((s, tx) => s + tx.amount, 0);
 
   const totalAllocated = transactions
-    .filter((t) => t.kind === "allocation")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tx) => tx.kind === "allocation")
+    .reduce((s, tx) => s + tx.amount, 0);
 
   const impulseTotal = calculateImpulseTotal(transactions);
 
@@ -109,7 +111,7 @@ export function ClosePeriodWizard({
   const unpaidInstances = fixedExpenseInstances.filter((i) => !i.isPaid);
 
   const openTransferTasks = transferTasks.filter(
-    (t) => t.periodId === period.id && !t.isDone
+    (task) => task.periodId === period.id && !task.isDone
   );
 
   const activeEnvelopes = envelopes.filter((e) => !e.archived);
@@ -159,41 +161,46 @@ export function ClosePeriodWizard({
           {step === "summary" && (
             <div>
               <h2 className="mb-4 font-display text-body-lg font-semibold text-text">
-                Podsumowanie: {period.label}
+                {t.sheets.closePeriod.summaryTitle}: {period.label}
               </h2>
 
               <div className="space-y-3">
                 <SummaryRow
-                  label="Przychody"
+                  label={t.sheets.closePeriod.incomes}
                   value={totalIncome}
                   color="text-good"
+                  zl={t.common.zl}
                 />
                 <SummaryRow
-                  label="Wydatki stałe"
+                  label={t.fixed.title}
                   value={paidFixed}
-                  sub={`plan: ${formatAmount(totalFixedPlanned)} zł`}
+                  sub={`${t.stats.planned.toLowerCase()}: ${formatAmount(totalFixedPlanned)} ${t.common.zl}`}
+                  zl={t.common.zl}
                 />
                 <SummaryRow
-                  label="Wydatki z kopert"
+                  label={t.sheets.closePeriod.envelopeExpenses}
                   value={envelopeExpenses}
+                  zl={t.common.zl}
                 />
                 <SummaryRow
-                  label="Odłożone na koperty"
+                  label={t.sheets.closePeriod.allocated}
                   value={totalAllocated}
                   color="text-good"
+                  zl={t.common.zl}
                 />
                 {impulseTotal > 0 && (
                   <SummaryRow
-                    label="⚡ Impulsy"
+                    label={t.sheets.closePeriod.impulses}
                     value={impulseTotal}
                     color="text-bad"
+                    zl={t.common.zl}
                   />
                 )}
 
                 <div className="border-t border-line pt-3">
                   <div className="flex items-baseline justify-between">
                     <span className="text-sm font-medium text-text">
-                      Wolne środki
+                      {t.dashboard.freeFunds}
                     </span>
                     <span
                       className={`font-mono text-body-lg font-semibold tabular-nums ${
@@ -201,7 +208,7 @@ export function ClosePeriodWizard({
                       }`}
                     >
                       {freeFunds < 0 ? "−" : ""}
-                      {formatAmount(Math.abs(freeFunds))} zł
+                      {formatAmount(Math.abs(freeFunds))} {t.common.zl}
                     </span>
                   </div>
                 </div>
@@ -213,13 +220,13 @@ export function ClosePeriodWizard({
           {step === "issues" && (
             <div>
               <h2 className="mb-4 font-display text-body-lg font-semibold text-text">
-                Niedokończone sprawy
+                {t.sheets.closePeriod.issuesTitle}
               </h2>
 
               {!hasIssues ? (
                 <div className="rounded-xl bg-good/8 p-4 text-center">
                   <p className="text-sm text-good">
-                    Wszystko załatwione! ✓
+                    {t.sheets.closePeriod.allGood}
                   </p>
                 </div>
               ) : (
@@ -227,7 +234,7 @@ export function ClosePeriodWizard({
                   {unpaidInstances.length > 0 && (
                     <div>
                       <h3 className="mb-2 text-caption font-medium uppercase tracking-wider text-muted">
-                        Niezapłacone wydatki stałe
+                        {t.sheets.closePeriod.unpaidFixed}
                       </h3>
                       <div className="space-y-1">
                         {unpaidInstances.map((inst) => {
@@ -243,7 +250,7 @@ export function ClosePeriodWizard({
                                 {def?.name ?? "-"}
                               </span>
                               <span className="font-mono text-caption tabular-nums text-muted">
-                                {formatAmount(inst.planned)} zł
+                                {formatAmount(inst.planned)} {t.common.zl}
                               </span>
                             </div>
                           );
@@ -255,7 +262,7 @@ export function ClosePeriodWizard({
                   {openTransferTasks.length > 0 && (
                     <div>
                       <h3 className="mb-2 text-caption font-medium uppercase tracking-wider text-muted">
-                        Otwarte zadania przelewu
+                        {t.sheets.closePeriod.openTransfers}
                       </h3>
                       {openTransferTasks.map((task) => (
                         <div
@@ -263,10 +270,10 @@ export function ClosePeriodWizard({
                           className="rounded-lg bg-panel-2 px-3 py-2"
                         >
                           <span className="font-mono text-caption tabular-nums text-text">
-                            {formatAmount(task.totalAmount)} zł
+                            {formatAmount(task.totalAmount)} {t.common.zl}
                           </span>
                           <span className="ml-2 text-micro text-muted">
-                            do przelania
+                            {t.sheets.closePeriod.toTransfer}
                           </span>
                         </div>
                       ))}
@@ -276,7 +283,7 @@ export function ClosePeriodWizard({
                   {overdraftedEnvelopes.length > 0 && (
                     <div>
                       <h3 className="mb-2 text-caption font-medium uppercase tracking-wider text-muted">
-                        Przekroczone koperty
+                        {t.sheets.closePeriod.overdraftedEnvelopes}
                       </h3>
                       <div className="space-y-1">
                         {overdraftedEnvelopes.map((env) => {
@@ -290,7 +297,7 @@ export function ClosePeriodWizard({
                                 {env.emoji} {env.name}
                               </span>
                               <span className="font-mono text-caption tabular-nums text-bad">
-                                −{formatAmount(Math.abs(bal))} zł
+                                −{formatAmount(Math.abs(bal))} {t.common.zl}
                               </span>
                             </div>
                           );
@@ -300,8 +307,7 @@ export function ClosePeriodWizard({
                   )}
 
                   <p className="text-micro text-muted/70">
-                    Możesz zamknąć okres mimo niedokończonych spraw - przejdą do
-                    następnego.
+                    {t.sheets.closePeriod.issuesNote}
                   </p>
                 </div>
               )}
@@ -312,19 +318,19 @@ export function ClosePeriodWizard({
           {step === "newPeriod" && (
             <div>
               <h2 className="mb-4 font-display text-body-lg font-semibold text-text">
-                Nowy okres
+                {t.sheets.closePeriod.title}
               </h2>
 
               <div className="space-y-4">
                 <Input
-                  label="Data wypłaty"
+                  label={t.sheets.closePeriod.payDate}
                   type="date"
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
                 />
 
                 <AmountInput
-                  label="Kwota wypłaty"
+                  label={t.sheets.closePeriod.incomeLabel}
                   value={newIncome}
                   onChange={(e) => setNewIncome(e.target.value)}
                   placeholder="0,00"
@@ -347,12 +353,12 @@ export function ClosePeriodWizard({
                   if (step === "newPeriod") setStep("issues");
                 }}
               >
-                Wstecz
+                {t.common.back}
               </Button>
             )}
             {step === "summary" && (
               <Button variant="secondary" fullWidth onClick={onClose}>
-                Anuluj
+                {t.common.cancel}
               </Button>
             )}
             {step !== "newPeriod" && (
@@ -363,7 +369,7 @@ export function ClosePeriodWizard({
                   if (step === "issues") setStep("newPeriod");
                 }}
               >
-                Dalej
+                {t.common.next}
               </Button>
             )}
             {step === "newPeriod" && (
@@ -379,7 +385,7 @@ export function ClosePeriodWizard({
                 }}
                 disabled={!canComplete}
               >
-                Mam wypłatę - zamknij okres
+                {t.sheets.closePeriod.submit}
               </Button>
             )}
           </div>
@@ -394,11 +400,13 @@ function SummaryRow({
   value,
   color,
   sub,
+  zl,
 }: {
   label: string;
   value: number;
   color?: string;
   sub?: string;
+  zl: string;
 }) {
   return (
     <div className="flex items-baseline justify-between">
@@ -411,7 +419,7 @@ function SummaryRow({
       <span
         className={`font-mono text-sm tabular-nums ${color ?? "text-text"}`}
       >
-        {formatAmount(value)} zł
+        {formatAmount(value)} {zl}
       </span>
     </div>
   );

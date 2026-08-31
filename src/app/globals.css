@@ -1,31 +1,70 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── Kolory bazowe (PhonePe-inspired dark purple) ── */
-  --color-ink: #0B0B14;
-  --color-panel: #13132A;
-  --color-panel-2: #1C1C38;
-  --color-line: #2A2A4A;
-  --color-text: #F0F0F8;
-  --color-muted: #8585A0;
-  --color-brass: #7C5CFC;
-  --color-good: #4ADE80;
-  --color-bad: #F87171;
+  /* ═══ Arcade Party — Design Tokens ═══ */
 
-  /* ── Kolory semantyczne domenowe ───────────────── */
-  --color-income: #4ADE80;
-  --color-expense: #F0F0F8;
-  --color-envelope-ok: #4ADE80;
+  /* Tło i rama */
+  --color-frame:        #140A24;
+  --color-bg-1:         #4B1FA8;
+  --color-bg-2:         #7A2CC0;
+  --color-bg-3:         #C0398F;
+
+  /* Marka */
+  --color-primary:      #6D3BF5;
+  --color-primary-deep: #3A1B9B;
+  --color-primary-soft: #9B7BFF;
+
+  /* Akcent */
+  --color-mint:         #7CF0AE;
+  --color-mint-deep:    #2FA96B;
+
+  /* Powierzchnie na gradiencie */
+  --color-panel:        rgb(255 255 255 / 0.12);
+  --color-panel-hi:     rgb(255 255 255 / 0.20);
+  --color-stroke:       rgb(255 255 255 / 0.28);
+
+  /* Arkusz (modale) */
+  --color-sheet:        #FFFFFF;
+  --color-sheet-ink:    #2A1758;
+
+  /* Tekst */
+  --color-ink:          #FFFFFF;
+  --color-ink-muted:    #E3D4F7;
+
+  /* Typografia — rodziny */
+  --font-display: var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-body:    var(--font-nunito), "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-mono:    var(--font-geist-mono), "Geist Mono", monospace;
+
+  /* Promienie */
+  --radius-btn:   14px;
+  --radius-card:  20px;
+  --radius-app:   28px;
+
+  /* Cienie — twarde, blur = 0 */
+  --shadow-hard:    0 4px 0 var(--color-primary-deep);
+  --shadow-hard-sm: 0 3px 0 rgb(0 0 0 / 0.35);
+  --shadow-lift:    0 18px 40px rgb(0 0 0 / 0.35);
+
+  /* ═══ Kolory domenowe (budżet) ═══ */
+  --color-income:        #4ADE80;
+  --color-expense:       #F0F0F8;
+  --color-envelope-ok:   #4ADE80;
   --color-envelope-warn: #FBBF24;
   --color-envelope-over: #F87171;
-  --color-unassigned: #FBBF24;
+  --color-unassigned:    #FBBF24;
+  --color-good:          #4ADE80;
+  --color-bad:           #F87171;
 
-  /* ── Typografia — rodziny ──────────────────────── */
-  --font-display: var(--font-fraunces), "Fraunces", serif;
-  --font-ui: var(--font-inter-tight), "Inter Tight", sans-serif;
-  --font-mono: var(--font-geist-mono), "Geist Mono", monospace;
+  /* ═══ Legacy compat (istniejące ekrany) ═══ */
+  --color-text:    #F0F0F8;
+  --color-muted:   #8585A0;
+  --color-brass:   #7C5CFC;
+  --color-panel-2: #1C1C38;
+  --color-line:    #2A2A4A;
+  --font-ui:       var(--font-nunito), "Nunito", ui-rounded, system-ui, sans-serif;
 
-  /* ── Typografia — skala rozmiarów ──────────────── */
+  /* ═══ Skala typograficzna (legacy) ═══ */
   --font-size-hero: 3.5rem;
   --font-size-hero--line-height: 1;
 
@@ -51,12 +90,81 @@
   --font-size-micro--line-height: 1.35;
 }
 
-/* ── Tabular nums on all amounts ────────────────────────────────── */
+/* ═══ Arcade Party — Utilities ═══ */
+
+.arcade-bg {
+  background: linear-gradient(135deg, var(--color-bg-1) 0%, var(--color-bg-2) 45%, var(--color-bg-3) 100%);
+}
+
+.halftone {
+  background-image: radial-gradient(rgb(255 255 255 / 0.5) 1px, transparent 1px);
+  background-size: 6px 6px;
+  opacity: 0.10;
+}
+
+/* ═══ Motion ═══ */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes arcade-pop {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes amount-fade {
+    from { opacity: 0.4; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slide-up {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+
+  /* Arcade */
+  .arcade-sheet-backdrop {
+    animation: fade-in 200ms ease-out;
+  }
+
+  .arcade-sheet-enter {
+    animation: arcade-pop 160ms ease-out;
+  }
+
+  /* Legacy */
+  .amount-enter {
+    animation: amount-fade 400ms ease-out;
+  }
+
+  .sheet-backdrop-enter {
+    animation: fade-in 200ms ease-out;
+  }
+
+  .sheet-enter {
+    animation: slide-up 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .fill-animate {
+    transition: height 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* ═══ Utilities (preserved) ═══ */
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Horizontal scroll without visible scrollbar ────────────────── */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -65,7 +173,6 @@
   scrollbar-width: none;
 }
 
-/* ── Safe area padding ──────────────────────────────────────────── */
 .safe-top {
   padding-top: max(1rem, env(safe-area-inset-top));
 }
@@ -73,78 +180,29 @@
   padding-bottom: max(0px, env(safe-area-inset-bottom));
 }
 
-/* ── Count-up animation helper ──────────────────────────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  .amount-enter {
-    animation: amount-fade 400ms ease-out;
-  }
-  @keyframes amount-fade {
-    from {
-      opacity: 0.4;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-}
-
-/* ── Bottom sheet backdrop ──────────────────────────────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  .sheet-backdrop-enter {
-    animation: fade-in 200ms ease-out;
-  }
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  .sheet-enter {
-    animation: slide-up 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  @keyframes slide-up {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-}
-
-/* ── Envelope fill animation ────────────────────────────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  .fill-animate {
-    transition: height 600ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-
-/* ── Checkbox custom ────────────────────────────────────────────── */
 input[type="checkbox"] {
   accent-color: var(--color-brass);
 }
 
-/* ── PWA native feel ───────────────────────────────────────────── */
+/* ═══ PWA native feel ═══ */
 
-/* Suppress blue tap highlight on iOS/Android */
 * {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Prevent pull-to-refresh on standalone PWA */
 html {
   overscroll-behavior: none;
 }
 
-/* Prevent text selection on UI elements (not inputs) */
 button, [role="tab"], nav {
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* Smooth momentum scrolling */
 .scroll-smooth {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Input font-size ≥ 16px prevents iOS zoom on focus */
 input, select, textarea {
   font-size: max(16px, 1em);
 }

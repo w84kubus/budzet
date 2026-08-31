@@ -6,6 +6,7 @@ import {
   calculateEnvelopeDailyLimit,
   calculateDaysUntilPayday,
 } from "@/domain/calculations";
+import { useTranslation } from "@/lib/i18n";
 import type { Envelope, Transaction, Period } from "@/domain/types";
 
 type Props = {
@@ -20,7 +21,7 @@ type Props = {
 };
 
 // Consumable envelopes show daily limit
-const CONSUMABLE_IDS_SUBSTRINGS = ["rozrywka", "glupoty", "impulsy", "jedzenie"];
+const CONSUMABLE_IDS_SUBSTRINGS = ["rozrywka", "glupoty", "impulsy", "jedzenie", "entertainment", "impulse", "food"];
 function isConsumable(name: string): boolean {
   const lower = name.toLowerCase();
   return CONSUMABLE_IDS_SUBSTRINGS.some((s) => lower.includes(s));
@@ -36,6 +37,7 @@ export function EnvelopeCard({
   onExpand,
   onCoverOverdraft,
 }: Props) {
+  const { t } = useTranslation();
   const balance = calculateEnvelopeBalance(envelope.id, allTransactions);
   const isOverdraft = balance < 0;
 
@@ -65,11 +67,13 @@ export function EnvelopeCard({
     if (monthsLeft > 0 && monthsLeft <= 120) {
       const projDate = new Date(today);
       projDate.setMonth(projDate.getMonth() + monthsLeft);
-      const monthNames = [
-        "styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu",
-        "lipcu", "sierpniu", "wrześniu", "październiku", "listopadzie", "grudniu",
-      ];
-      projection = `Przy ${formatAmount(envelope.monthlyPlan)} zł/mies. cel w ${monthNames[projDate.getMonth()]} ${projDate.getFullYear()}`;
+      const monthName = t.format.monthsFull[projDate.getMonth()];
+      const projectionPrefix = t.envelopes.projectionAt
+        .replace("{plan}", formatAmount(envelope.monthlyPlan))
+        .replace("{zl}", t.common.zl);
+      projection = `${projectionPrefix} ${t.envelopes.projectionGoal
+        .replace("{month}", monthName)
+        .replace("{year}", String(projDate.getFullYear()))}`;
     }
   }
 
@@ -101,7 +105,9 @@ export function EnvelopeCard({
               </h3>
               {showDailyLimit && (
                 <p className="mt-0.5 text-micro text-muted">
-                  ok. {formatAmount(dailyLimit)} zł / dzień
+                  {t.envelopes.dailyLimit
+                    .replace("{amount}", formatAmount(dailyLimit))
+                    .replace("{zl}", t.common.zl)}
                 </p>
               )}
             </div>
@@ -120,7 +126,7 @@ export function EnvelopeCard({
                 isOverdraft ? "text-bad/60" : "text-muted"
               }`}
             >
-              zł
+              {t.common.zl}
             </span>
           </div>
         </div>
@@ -137,8 +143,8 @@ export function EnvelopeCard({
               />
             </div>
             <div className="mt-1 flex justify-between text-micro text-muted">
-              <span>{formatAmount(Math.max(0, balance))} zł</span>
-              <span>{formatAmount(target)} zł</span>
+              <span>{formatAmount(Math.max(0, balance))} {t.common.zl}</span>
+              <span>{formatAmount(target)} {t.common.zl}</span>
             </div>
           </div>
         )}
@@ -152,16 +158,16 @@ export function EnvelopeCard({
         <div className="flex gap-4 text-micro">
           {periodAllocated > 0 && (
             <span className="text-good/70">
-              +{formatAmount(periodAllocated)} zł wpłacono
+              +{formatAmount(periodAllocated)} {t.common.zl} {t.envelopes.deposited}
             </span>
           )}
           {periodSpent > 0 && (
             <span className="text-muted">
-              −{formatAmount(periodSpent)} zł wydano
+              −{formatAmount(periodSpent)} {t.common.zl} {t.envelopes.spentLabel}
             </span>
           )}
           {periodAllocated === 0 && periodSpent === 0 && (
-            <span className="text-muted/50">Brak ruchów w tym okresie</span>
+            <span className="text-muted/50">{t.envelopes.noActivity}</span>
           )}
         </div>
 
@@ -169,7 +175,9 @@ export function EnvelopeCard({
         {isOverdraft && (
           <div className="mt-3 rounded-lg border border-bad/20 bg-bad/8 px-3 py-2">
             <p className="text-caption font-medium text-bad">
-              Przekroczone o {formatAmount(Math.abs(balance))} zł
+              {t.envelopes.overdraftAmount
+                .replace("{amount}", formatAmount(Math.abs(balance)))
+                .replace("{zl}", t.common.zl)}
             </p>
             {onCoverOverdraft && (
               <button
@@ -179,7 +187,7 @@ export function EnvelopeCard({
                 }}
                 className="mt-1.5 text-micro font-medium text-bad underline decoration-bad/30 underline-offset-2"
               >
-                Pokryj z innej koperty
+                {t.envelopes.coverFromOther}
               </button>
             )}
           </div>

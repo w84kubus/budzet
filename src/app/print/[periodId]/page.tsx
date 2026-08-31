@@ -11,12 +11,14 @@ import {
   calculateImpulseTotal,
   calculateAllEnvelopeBalances,
 } from "@/domain/calculations";
+import { useTranslation } from "@/lib/i18n";
 
 export default function PrintPeriodPage() {
   const params = useParams();
   const periodId = params.periodId as string;
   const { user } = useAuth();
   const budgetId = user?.uid ?? null;
+  const { t, language } = useTranslation();
   useBudgetData(budgetId);
 
   const periods = useBudgetStore((s) => s.periods);
@@ -30,7 +32,7 @@ export default function PrintPeriodPage() {
 
   const period = periods.find((p) => p.id === periodId);
   const transactions = useMemo(
-    () => allTransactions.filter((t) => t.periodId === periodId),
+    () => allTransactions.filter((tx) => tx.periodId === periodId),
     [allTransactions, periodId]
   );
   const instances = useMemo(
@@ -40,8 +42,8 @@ export default function PrintPeriodPage() {
 
   // Calculations
   const totalIncome = transactions
-    .filter((t) => t.kind === "income")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tx) => tx.kind === "income")
+    .reduce((s, tx) => s + tx.amount, 0);
 
   const paidFixed = instances
     .filter((i) => i.isPaid)
@@ -50,12 +52,12 @@ export default function PrintPeriodPage() {
   const totalFixedPlanned = instances.reduce((s, i) => s + i.planned, 0);
 
   const envelopeExpenses = transactions
-    .filter((t) => t.kind === "envelopeExpense")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tx) => tx.kind === "envelopeExpense")
+    .reduce((s, tx) => s + tx.amount, 0);
 
   const totalAllocated = transactions
-    .filter((t) => t.kind === "allocation")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tx) => tx.kind === "allocation")
+    .reduce((s, tx) => s + tx.amount, 0);
 
   const impulseTotal = calculateImpulseTotal(transactions);
   const freeFunds = calculateFreeFunds(transactions, instances);
@@ -67,6 +69,7 @@ export default function PrintPeriodPage() {
   );
 
   const defMap = new Map(fixedExpenseDefs.map((d) => [d.id, d]));
+  const dateLocale = language === "pl" ? "pl-PL" : "en-US";
 
   useEffect(() => {
     if (isDataLoaded && period) {
@@ -77,7 +80,7 @@ export default function PrintPeriodPage() {
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
-        <p className="text-gray-400">Ładowanie danych...</p>
+        <p className="text-gray-400">{t.print.loading}</p>
       </div>
     );
   }
@@ -85,7 +88,7 @@ export default function PrintPeriodPage() {
   if (!period) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
-        <p className="text-gray-500">Nie znaleziono okresu.</p>
+        <p className="text-gray-500">{t.print.notFound}</p>
       </div>
     );
   }
@@ -134,13 +137,13 @@ export default function PrintPeriodPage() {
             onClick={() => window.print()}
             className="rounded-lg bg-gray-900 px-6 py-2 text-sm font-medium text-white"
           >
-            🖨 Drukuj
+            {t.print.print}
           </button>
           <button
             onClick={() => window.close()}
             className="rounded-lg border border-gray-300 px-6 py-2 text-sm font-medium text-gray-600"
           >
-            Zamknij
+            {t.print.close}
           </button>
         </div>
 
@@ -149,32 +152,32 @@ export default function PrintPeriodPage() {
           <h1 className="text-2xl font-bold">{period.label}</h1>
           <p className="mt-1 text-sm text-gray-500">
             {period.startDate}
-            {period.endDate ? ` - ${period.endDate}` : " - w trakcie"}
+            {period.endDate ? ` - ${period.endDate}` : ` - ${t.print.ongoing}`}
           </p>
         </div>
 
         {/* Income */}
         <section className="mb-6">
           <h2 className="mb-3 border-b border-gray-200 pb-1 text-xs font-bold uppercase tracking-widest text-gray-400">
-            Przychody
+            {t.print.income}
           </h2>
           <p className="text-xl font-bold tabular-nums">
-            {formatAmount(totalIncome)} zł
+            {formatAmount(totalIncome)} {t.common.zl}
           </p>
         </section>
 
         {/* Fixed expenses */}
         <section className="mb-6">
           <h2 className="mb-3 border-b border-gray-200 pb-1 text-xs font-bold uppercase tracking-widest text-gray-400">
-            Wydatki stałe
+            {t.print.fixedExpenses}
           </h2>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 text-left text-xs text-gray-400">
-                <th className="pb-1 font-medium">Nazwa</th>
-                <th className="pb-1 text-right font-medium">Plan</th>
-                <th className="pb-1 text-right font-medium">Rzeczywista</th>
-                <th className="pb-1 text-center font-medium">Status</th>
+                <th className="pb-1 font-medium">{t.print.name}</th>
+                <th className="pb-1 text-right font-medium">{t.print.plan}</th>
+                <th className="pb-1 text-right font-medium">{t.print.actual}</th>
+                <th className="pb-1 text-center font-medium">{t.print.status}</th>
               </tr>
             </thead>
             <tbody>
@@ -184,11 +187,11 @@ export default function PrintPeriodPage() {
                   <tr key={inst.id} className="border-b border-gray-100">
                     <td className="py-1.5">{def?.name ?? "-"}</td>
                     <td className="py-1.5 text-right tabular-nums text-gray-500">
-                      {formatAmount(inst.planned)} zł
+                      {formatAmount(inst.planned)} {t.common.zl}
                     </td>
                     <td className="py-1.5 text-right tabular-nums">
                       {inst.isPaid
-                        ? `${formatAmount(inst.actual > 0 ? inst.actual : inst.planned)} zł`
+                        ? `${formatAmount(inst.actual > 0 ? inst.actual : inst.planned)} ${t.common.zl}`
                         : "-"}
                     </td>
                     <td className="py-1.5 text-center">
@@ -200,12 +203,12 @@ export default function PrintPeriodPage() {
             </tbody>
             <tfoot>
               <tr className="border-t border-gray-300 font-medium">
-                <td className="pt-2">Razem</td>
+                <td className="pt-2">{t.print.total}</td>
                 <td className="pt-2 text-right tabular-nums text-gray-500">
-                  {formatAmount(totalFixedPlanned)} zł
+                  {formatAmount(totalFixedPlanned)} {t.common.zl}
                 </td>
                 <td className="pt-2 text-right tabular-nums">
-                  {formatAmount(paidFixed)} zł
+                  {formatAmount(paidFixed)} {t.common.zl}
                 </td>
                 <td />
               </tr>
@@ -216,13 +219,13 @@ export default function PrintPeriodPage() {
         {/* Envelopes */}
         <section className="mb-6">
           <h2 className="mb-3 border-b border-gray-200 pb-1 text-xs font-bold uppercase tracking-widest text-gray-400">
-            Koperty
+            {t.print.envelopes}
           </h2>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 text-left text-xs text-gray-400">
-                <th className="pb-1 font-medium">Koperta</th>
-                <th className="pb-1 text-right font-medium">Saldo</th>
+                <th className="pb-1 font-medium">{t.print.envelope}</th>
+                <th className="pb-1 text-right font-medium">{t.print.balance}</th>
               </tr>
             </thead>
             <tbody>
@@ -239,7 +242,7 @@ export default function PrintPeriodPage() {
                       }`}
                     >
                       {bal < 0 ? "−" : ""}
-                      {formatAmount(Math.abs(bal))} zł
+                      {formatAmount(Math.abs(bal))} {t.common.zl}
                     </td>
                   </tr>
                 );
@@ -251,22 +254,22 @@ export default function PrintPeriodPage() {
         {/* Summary */}
         <section className="mb-6 rounded-lg border-2 border-gray-900 p-4">
           <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-gray-400">
-            Podsumowanie
+            {t.print.summary}
           </h2>
           <div className="space-y-2 text-sm">
-            <SummaryLine label="Przychody" value={totalIncome} />
-            <SummaryLine label="Wydatki stałe (zapłacone)" value={paidFixed} />
-            <SummaryLine label="Wydatki z kopert" value={envelopeExpenses} />
-            <SummaryLine label="Odłożone na koperty" value={totalAllocated} />
+            <SummaryLine label={t.print.income} value={totalIncome} zl={t.common.zl} />
+            <SummaryLine label={t.print.fixedPaid} value={paidFixed} zl={t.common.zl} />
+            <SummaryLine label={t.print.envelopeExpenses} value={envelopeExpenses} zl={t.common.zl} />
+            <SummaryLine label={t.print.allocated} value={totalAllocated} zl={t.common.zl} />
             {impulseTotal > 0 && (
-              <SummaryLine label="⚡ Impulsy" value={impulseTotal} color="text-red-600" />
+              <SummaryLine label={t.print.impulses} value={impulseTotal} color="text-red-600" zl={t.common.zl} />
             )}
             <div className="border-t border-gray-300 pt-2">
               <div className="flex justify-between text-base font-bold">
-                <span>Wolne środki</span>
+                <span>{t.print.freeFunds}</span>
                 <span className={`tabular-nums ${freeFunds < 0 ? "text-red-600" : ""}`}>
                   {freeFunds < 0 ? "−" : ""}
-                  {formatAmount(Math.abs(freeFunds))} zł
+                  {formatAmount(Math.abs(freeFunds))} {t.common.zl}
                 </span>
               </div>
             </div>
@@ -275,7 +278,7 @@ export default function PrintPeriodPage() {
 
         {/* Footer */}
         <div className="mt-8 border-t border-gray-200 pt-3 text-center text-xs text-gray-400">
-          Wygenerowano {new Date().toLocaleDateString("pl-PL")} · Budżet PWA
+          {t.print.generatedAt} {new Date().toLocaleDateString(dateLocale)} · Budżet PWA
         </div>
       </div>
     </>
@@ -286,16 +289,18 @@ function SummaryLine({
   label,
   value,
   color,
+  zl,
 }: {
   label: string;
   value: number;
   color?: string;
+  zl: string;
 }) {
   return (
     <div className="flex justify-between">
       <span>{label}</span>
       <span className={`tabular-nums ${color ?? ""}`}>
-        {formatAmount(value)} zł
+        {formatAmount(value)} {zl}
       </span>
     </div>
   );

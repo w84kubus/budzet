@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { EXPENSE_CATEGORIES, detectCategory, getCategoryById } from "@/domain/constants";
 import { sanitizeWithLimit, validateAmount } from "@/lib/validation";
 import type { Transaction } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -29,6 +30,7 @@ export function ExpenseSheet({
   onSave,
   periodId,
 }: Props) {
+  const { t } = useTranslation();
   // Terminal keypad mode (mobile)
   const [digits, setDigits] = useState("");
   // Text input mode (desktop)
@@ -128,7 +130,7 @@ export function ExpenseSheet({
           <button
             onClick={onClose}
             className="absolute right-3 top-2 flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors active:bg-panel-2"
-            aria-label="Zamknij"
+            aria-label={t.common.close}
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
               <path
@@ -153,7 +155,7 @@ export function ExpenseSheet({
               >
                 {amount > 0 ? formatAmount(amount) : "0,00"}
               </span>
-              <span className="ml-1.5 text-body-lg text-muted/50">zł</span>
+              <span className="ml-1.5 text-body-lg text-muted/50">{t.common.zl}</span>
             </>
           ) : (
             <div className="flex items-baseline justify-center gap-2">
@@ -174,7 +176,7 @@ export function ExpenseSheet({
                 className="w-40 border-b-2 border-line bg-transparent text-center font-display text-display font-semibold tabular-nums tracking-[-0.02em] text-text placeholder:text-muted/30 focus:border-brass focus:outline-none"
                 style={{ fontOpticalSizing: "auto" }}
               />
-              <span className="text-body-lg text-muted/50">zł</span>
+              <span className="text-body-lg text-muted/50">{t.common.zl}</span>
             </div>
           )}
         </div>
@@ -191,14 +193,14 @@ export function ExpenseSheet({
               onKeyDown={(e) => {
                 if (e.key === "Enter" && canSave) handleSave();
               }}
-              placeholder="Co kupujesz? np. Żabka, Orlen, Rossmann…"
+              placeholder={t.expense.notePlaceholder}
               className="w-full rounded-xl border border-line bg-panel-2 px-4 py-2.5 text-sm text-text placeholder:text-muted/40 focus:border-brass/40 focus:outline-none"
             />
             {/* Auto-detection hint */}
             {autoDetectedId && !selectedCategoryId && (
               <p className="mt-1 px-1 text-micro text-muted/60">
-                Auto: {getCategoryById(autoDetectedId).emoji}{" "}
-                {getCategoryById(autoDetectedId).name}
+                {t.expense.autoCategory} {getCategoryById(autoDetectedId).emoji}{" "}
+                {t.categories[autoDetectedId] ?? getCategoryById(autoDetectedId).name}
               </p>
             )}
           </div>
@@ -206,13 +208,14 @@ export function ExpenseSheet({
           {/* Category grid */}
           <div className="mb-3">
             <span className="mb-1.5 block text-micro font-medium text-muted">
-              Kategoria
+              {t.expense.category}
             </span>
             <div className="grid grid-cols-4 gap-1">
               {EXPENSE_CATEGORIES.map((cat) => {
                 const isAutoDetected = autoDetectedId === cat.id && !selectedCategoryId;
                 const isManuallySelected = selectedCategoryId === cat.id;
                 const isSelected = isManuallySelected || isAutoDetected;
+                const catName = t.categories[cat.id] ?? cat.name;
 
                 return (
                   <button
@@ -236,7 +239,7 @@ export function ExpenseSheet({
                         isSelected ? "text-brass" : "text-muted"
                       }`}
                     >
-                      {cat.name}
+                      {catName}
                     </span>
                   </button>
                 );
@@ -253,7 +256,7 @@ export function ExpenseSheet({
                 : "border-line bg-panel-2 text-muted"
             }`}
           >
-            <span>⚡ To był impuls</span>
+            <span>{t.impulse.thisWasImpulse}</span>
             <div
               className={`h-5 w-9 rounded-full transition-colors ${
                 isImpulse ? "bg-bad" : "bg-line"
@@ -299,7 +302,7 @@ export function ExpenseSheet({
               <button
                 onClick={handleBackspace}
                 className="flex h-[44px] items-center justify-center rounded-lg text-muted active:bg-panel-2"
-                aria-label="Cofnij"
+                aria-label={t.common.back}
               >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                   <path
@@ -323,7 +326,7 @@ export function ExpenseSheet({
             disabled={!canSave}
             className="mt-2 mb-1"
           >
-            Zapisz wydatek
+            {t.expense.saveExpense}
           </Button>
         </div>
       </div>

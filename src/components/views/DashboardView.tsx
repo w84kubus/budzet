@@ -9,6 +9,7 @@ import { CategorySummary } from "@/components/dashboard/CategorySummary";
 import { ImpulseCounter } from "@/components/dashboard/ImpulseCounter";
 import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
 import { Button } from "@/components/ui";
+import { useTranslation } from "@/lib/i18n";
 import type {
   Period,
   Transaction,
@@ -64,22 +65,24 @@ export function DashboardView({
   onClosePeriod,
   onShowAllExpenses,
 }: Props) {
+  const { t } = useTranslation();
+
   // ── Empty state: no open period ──
   if (!activePeriod || !settings) {
     return (
       <div className="safe-top flex min-h-[60vh] flex-col items-center justify-center px-5">
         <p className="mb-4 text-center text-muted">
-          Brak otwartego okresu budżetowego.
+          {t.dashboard.noPeriod}
         </p>
         <Button onClick={onClosePeriod}>
-          Rozpocznij okres
+          {t.dashboard.startPeriod}
         </Button>
       </div>
     );
   }
 
   const activeTask = transferTasks.find(
-    (t) => t.periodId === activePeriod.id && !t.isDone
+    (task) => task.periodId === activePeriod.id && !task.isDone
   );
 
   return (
@@ -124,7 +127,7 @@ export function DashboardView({
               onClick={onDistribute}
               disabled={freeFunds <= 0}
             >
-              Rozdysponuj
+              {t.dashboard.distribute}
             </Button>
             <Button
               variant="ghost"
@@ -132,12 +135,12 @@ export function DashboardView({
               fullWidth
               onClick={onClosePeriod}
             >
-              Mam wypłatę
+              {t.dashboard.newPayday}
             </Button>
           </div>
         )}
 
-        {/* Zobowiązania stałe | Wydatki w tym okresie - side by side on desktop */}
+        {/* Fixed expenses | Category summary - side by side on desktop */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           <FixedExpenses
             defs={fixedExpenseDefs}

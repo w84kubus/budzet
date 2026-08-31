@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { AmountInput } from "@/components/ui/AmountInput";
 import { validateName, validateAmount } from "@/lib/validation";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function AddFixedExpenseSheet({ open, onClose, onSave }: Props) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [dueDay, setDueDay] = useState("");
@@ -84,22 +86,22 @@ export function AddFixedExpenseSheet({ open, onClose, onSave }: Props) {
 
         <div className="px-5 pb-6">
           <h2 className="mb-5 font-display text-body-lg font-semibold text-text">
-            Nowy wydatek stały
+            {t.sheets.addFixed.title}
           </h2>
 
           <div className="space-y-4">
             <Input
-              label="Nazwa"
+              label={t.sheets.addFixed.name}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="np. Czynsz, Kredyt"
+              placeholder={t.sheets.addFixed.namePlaceholder}
               autoFocus
             />
 
             <div className="flex gap-3">
               <div className="flex-1">
                 <AmountInput
-                  label="Kwota miesięczna"
+                  label={t.sheets.addFixed.monthlyAmount}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0,00"
@@ -108,7 +110,7 @@ export function AddFixedExpenseSheet({ open, onClose, onSave }: Props) {
               </div>
               <div className="w-20">
                 <Input
-                  label="Dzień"
+                  label={t.sheets.addFixed.day}
                   inputMode="numeric"
                   value={dueDay}
                   onChange={(e) => setDueDay(e.target.value)}
@@ -137,12 +139,12 @@ export function AddFixedExpenseSheet({ open, onClose, onSave }: Props) {
                     </svg>
                   )}
                 </div>
-                Ma termin końca spłaty (np. kredyt, raty)
+                {t.sheets.addFixed.hasEndDate}
               </button>
 
               {hasEndDate && (
                 <div className="mt-3 flex items-center gap-2 pl-7">
-                  <span className="text-caption text-muted">Ostatnia rata:</span>
+                  <span className="text-caption text-muted">{t.sheets.addFixed.lastPayment}:</span>
                   <Input
                     inputMode="numeric"
                     value={endMonth}
@@ -171,10 +173,10 @@ export function AddFixedExpenseSheet({ open, onClose, onSave }: Props) {
 
           <div className="mt-6 flex gap-3">
             <Button variant="secondary" fullWidth onClick={onClose}>
-              Anuluj
+              {t.common.cancel}
             </Button>
             <Button fullWidth onClick={handleSave} disabled={!validateName(name).valid}>
-              Dodaj
+              {t.sheets.addFixed.submit}
             </Button>
           </div>
         </div>

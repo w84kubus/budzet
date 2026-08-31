@@ -5,6 +5,7 @@ import { formatAmount, groszeToCurrencyInput } from "@/domain/money";
 import { distributeProportionally } from "@/domain/operations";
 import { Button } from "@/components/ui/Button";
 import type { Envelope, TransferBreakdownItem } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -29,6 +30,7 @@ export function DistributeFundsSheet({
   onClose,
   onSave,
 }: Props) {
+  const { t } = useTranslation();
   const active = useMemo(
     () => envelopes.filter((e) => !e.archived),
     [envelopes]
@@ -81,7 +83,8 @@ export function DistributeFundsSheet({
 
   const handleRestToPoduszka = () => {
     const poduszka = active.find((e) =>
-      e.name.toLowerCase().includes("poduszka")
+      e.name.toLowerCase().includes("poduszka") ||
+      e.name.toLowerCase().includes("emergency")
     );
     if (!poduszka) return;
 
@@ -111,7 +114,8 @@ export function DistributeFundsSheet({
   };
 
   const hasPoduszka = active.some((e) =>
-    e.name.toLowerCase().includes("poduszka")
+    e.name.toLowerCase().includes("poduszka") ||
+    e.name.toLowerCase().includes("emergency")
   );
 
   return (
@@ -127,12 +131,12 @@ export function DistributeFundsSheet({
 
         <div className="px-5 pb-3">
           <h2 className="font-display text-body-lg font-semibold text-text">
-            Rozdysponuj wolne środki
+            {t.sheets.distribute.title}
           </h2>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-caption text-muted">Do rozdysponowania:</span>
+            <span className="text-caption text-muted">{t.sheets.distribute.available}:</span>
             <span className="font-mono text-body-lg font-semibold tabular-nums text-brass">
-              {formatAmount(available)} zł
+              {formatAmount(available)} {t.common.zl}
             </span>
           </div>
         </div>
@@ -140,14 +144,14 @@ export function DistributeFundsSheet({
         {/* Shortcuts */}
         <div className="flex gap-2 px-5 pb-3">
           <Button variant="ghost" size="sm" onClick={handleProportional}>
-            Proporcjonalnie
+            {t.sheets.distribute.proportional}
           </Button>
           <Button variant="ghost" size="sm" onClick={handleZero}>
-            Wyzeruj
+            {t.sheets.distribute.clear}
           </Button>
           {hasPoduszka && (
             <Button variant="ghost" size="sm" onClick={handleRestToPoduszka}>
-              Resztę do Poduszki
+              {t.sheets.distribute.restToEmergency}
             </Button>
           )}
         </div>
@@ -164,7 +168,7 @@ export function DistributeFundsSheet({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-caption text-text">{env.name}</p>
                   <p className="text-micro text-muted/60">
-                    Plan: {formatAmount(env.monthlyPlan)} zł
+                    {t.sheets.distribute.plan}: {formatAmount(env.monthlyPlan)} {t.common.zl}
                   </p>
                 </div>
                 <div className="flex items-baseline gap-1">
@@ -176,7 +180,7 @@ export function DistributeFundsSheet({
                     placeholder="0,00"
                     className="w-20 rounded-lg border border-line bg-ink px-2 py-1.5 text-right font-mono text-sm tabular-nums text-text placeholder:text-muted/30 focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass"
                   />
-                  <span className="text-micro text-muted">zł</span>
+                  <span className="text-micro text-muted">{t.common.zl}</span>
                 </div>
               </div>
             ))}
@@ -186,24 +190,24 @@ export function DistributeFundsSheet({
         {/* Remaining + Save */}
         <div className="border-t border-line px-5 pb-2 pt-3">
           <div className="mb-3 flex items-baseline justify-between">
-            <span className="text-caption text-muted">Pozostanie:</span>
+            <span className="text-caption text-muted">{t.sheets.distribute.remaining}:</span>
             <span
               className={`font-mono text-body-lg font-semibold tabular-nums ${
                 isOver ? "text-bad" : remaining === 0 ? "text-good" : "text-text"
               }`}
             >
               {isOver ? "−" : ""}
-              {formatAmount(Math.abs(remaining))} zł
+              {formatAmount(Math.abs(remaining))} {t.common.zl}
             </span>
           </div>
           {isOver && (
             <p className="mb-2 text-center text-micro text-bad">
-              Suma przekracza dostępne środki o{" "}
-              {formatAmount(Math.abs(remaining))} zł
+              {t.sheets.distribute.exceeds}{" "}
+              {formatAmount(Math.abs(remaining))} {t.common.zl}
             </p>
           )}
           <Button fullWidth onClick={handleSave} disabled={!canSave} className="mb-1">
-            Rozdysponuj
+            {t.sheets.distribute.submit}
           </Button>
         </div>
       </div>

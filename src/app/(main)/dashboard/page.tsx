@@ -42,7 +42,7 @@ export default function DashboardPage() {
   const today = new Date().toISOString().split("T")[0];
 
   if (!isDataLoaded) {
-    return <LoadingScreen message="Pobieranie danych..." />;
+    return <LoadingScreen />;
   }
 
   return (

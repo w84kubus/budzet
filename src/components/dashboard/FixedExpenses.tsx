@@ -2,6 +2,7 @@
 
 import { formatAmount } from "@/domain/money";
 import type { FixedExpenseDef, FixedExpenseInstance } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   defs: FixedExpenseDef[];
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function FixedExpenses({ defs, instances, onTogglePaid, onAddDef, onEditInstance }: Props) {
+  const { t } = useTranslation();
   const defMap = new Map(defs.map((d) => [d.id, d]));
 
   // Filter: only instances with matching def, deduplicate by defId (keep first)
@@ -44,7 +46,7 @@ export function FixedExpenses({ defs, instances, onTogglePaid, onAddDef, onEditI
     <section>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-caption font-semibold uppercase tracking-wider text-muted">
-          Zobowiązania stałe
+          {t.fixed.title}
         </h2>
         {onAddDef && (
           <button
@@ -54,20 +56,20 @@ export function FixedExpenses({ defs, instances, onTogglePaid, onAddDef, onEditI
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
               <path d="M7 3V11M3 7H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
-            Dodaj
+            {t.fixed.add}
           </button>
         )}
       </div>
 
       {validInstances.length === 0 ? (
         <div className="rounded-2xl bg-panel p-5 text-center">
-          <p className="text-sm text-muted">Brak zobowiązań stałych.</p>
+          <p className="text-sm text-muted">{t.fixed.empty}</p>
           {onAddDef && (
             <button
               onClick={onAddDef}
               className="mt-2 text-caption font-medium text-brass"
             >
-              Dodaj pierwszy
+              {t.fixed.addFirst}
             </button>
           )}
         </div>
@@ -88,7 +90,7 @@ export function FixedExpenses({ defs, instances, onTogglePaid, onAddDef, onEditI
                 <button
                   onClick={() => onTogglePaid(inst)}
                   className="flex h-11 w-11 shrink-0 items-center justify-center -ml-2"
-                  aria-label={inst.isPaid ? "Oznacz jako niezapłacone" : "Oznacz jako zapłacone"}
+                  aria-label={inst.isPaid ? t.fixed.markUnpaid : t.fixed.markPaid}
                 >
                   <span
                     className={`flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] transition-colors ${
@@ -129,7 +131,7 @@ export function FixedExpenses({ defs, instances, onTogglePaid, onAddDef, onEditI
                     inst.isPaid ? "text-muted/40" : "text-text/80"
                   }`}
                 >
-                  {formatAmount(inst.planned)} zł
+                  {formatAmount(inst.planned)} {t.common.zl}
                 </button>
               </div>
             );
@@ -142,14 +144,14 @@ export function FixedExpenses({ defs, instances, onTogglePaid, onAddDef, onEditI
         <div className="mt-2.5 px-1 text-micro text-muted">
           {paidCount === validInstances.length ? (
             <>
-              Wszystko opłacone ·{" "}
-              <span className="font-mono tabular-nums">{formatAmount(totalPlanned)}</span> zł
+              {t.fixed.allPaid} ·{" "}
+              <span className="font-mono tabular-nums">{formatAmount(totalPlanned)}</span> {t.common.zl}
             </>
           ) : (
             <>
-              {paidCount}/{validInstances.length} opłacone ·{" "}
-              <span className="font-mono tabular-nums">{formatAmount(totalPaid)}</span> z{" "}
-              <span className="font-mono tabular-nums">{formatAmount(totalPlanned)}</span> zł
+              {t.fixed.paidOf.replace("{paid}", String(paidCount)).replace("{total}", String(validInstances.length))} ·{" "}
+              <span className="font-mono tabular-nums">{formatAmount(totalPaid)}</span> {t.fixed.of}{" "}
+              <span className="font-mono tabular-nums">{formatAmount(totalPlanned)}</span> {t.common.zl}
             </>
           )}
         </div>

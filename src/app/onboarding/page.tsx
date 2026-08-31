@@ -14,6 +14,8 @@ import {
 } from "@/domain/defaults";
 import { formatAmount } from "@/domain/money";
 import { ENVELOPE_EMOJI_OPTIONS } from "@/domain/constants";
+import { useTranslation } from "@/lib/i18n";
+import type { Translations } from "@/lib/i18n/types";
 import type {
   UserSettings,
   FixedExpenseDef,
@@ -63,6 +65,7 @@ function tempId(): string {
 export default function OnboardingPage() {
   const router = useRouter();
   const { budgetId } = useAuth();
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>("payday");
 
   // Step 1: Payday
@@ -105,7 +108,7 @@ export default function OnboardingPage() {
   if (!budgetId) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-muted">Ładowanie…</p>
+        <p className="text-muted">{t.common.loading}</p>
       </div>
     );
   }
@@ -124,12 +127,12 @@ export default function OnboardingPage() {
       let pinHash: string | null = null;
       if (!skipPin && pin) {
         if (!isValidPin(pin)) {
-          setError("PIN musi składać się z 4 cyfr.");
+          setError(t.onboarding.pin.invalidPin);
           setSaving(false);
           return;
         }
         if (pin !== pinConfirm) {
-          setError("PIN-y nie są identyczne.");
+          setError(t.onboarding.pin.pinMismatch);
           setSaving(false);
           return;
         }
@@ -222,7 +225,7 @@ export default function OnboardingPage() {
       router.push("/dashboard");
     } catch (err) {
       console.error("Onboarding save error:", err);
-      setError("Nie udało się zapisać danych. Spróbuj ponownie.");
+      setError(t.onboarding.saveError);
     } finally {
       setSaving(false);
     }
@@ -251,6 +254,7 @@ export default function OnboardingPage() {
             paydayDay={paydayDay}
             setPaydayDay={setPaydayDay}
             onNext={() => setStep("income")}
+            t={t}
           />
         )}
 
@@ -261,6 +265,7 @@ export default function OnboardingPage() {
             setIncome={setIncome}
             onBack={() => setStep("payday")}
             onNext={() => setStep("fixed")}
+            t={t}
           />
         )}
 
@@ -271,6 +276,7 @@ export default function OnboardingPage() {
             setFixedDefs={setFixedDefs}
             onBack={() => setStep("income")}
             onNext={() => setStep("envelopes")}
+            t={t}
           />
         )}
 
@@ -281,6 +287,7 @@ export default function OnboardingPage() {
             setEnvelopes={setEnvelopes}
             onBack={() => setStep("fixed")}
             onNext={() => setStep("summary")}
+            t={t}
           />
         )}
 
@@ -293,6 +300,7 @@ export default function OnboardingPage() {
             envelopes={envelopes}
             onBack={() => setStep("envelopes")}
             onNext={() => setStep("pin")}
+            t={t}
           />
         )}
 
@@ -309,6 +317,7 @@ export default function OnboardingPage() {
             saving={saving}
             onBack={() => setStep("summary")}
             onFinish={handleFinish}
+            t={t}
           />
         )}
       </div>
@@ -322,18 +331,20 @@ function StepPayday({
   paydayDay,
   setPaydayDay,
   onNext,
+  t,
 }: {
   paydayDay: number;
   setPaydayDay: (d: number) => void;
   onNext: () => void;
+  t: Translations;
 }) {
   return (
     <div>
       <h2 className="mb-1 font-display text-display font-semibold text-text">
-        Dzień wypłaty
+        {t.onboarding.payday.title}
       </h2>
       <p className="mb-6 text-sm text-muted">
-        Którego dnia miesiąca zazwyczaj dostajesz wypłatę?
+        {t.onboarding.payday.subtitle}
       </p>
       <div className="mb-6">
         <input
@@ -344,13 +355,13 @@ function StepPayday({
           onChange={(e) => setPaydayDay(Number(e.target.value))}
           className="w-24 rounded-lg border border-line bg-panel-2 px-3 py-2.5 text-center text-body-lg text-text focus:border-brass focus:outline-none"
         />
-        <span className="ml-3 text-muted">dnia miesiąca</span>
+        <span className="ml-3 text-muted">{t.common.dayOfMonth}</span>
       </div>
       <button
         onClick={onNext}
         className="w-full rounded-lg bg-brass py-2.5 text-sm font-medium text-white"
       >
-        Dalej
+        {t.common.next}
       </button>
     </div>
   );
@@ -361,19 +372,21 @@ function StepIncome({
   setIncome,
   onBack,
   onNext,
+  t,
 }: {
   income: string;
   setIncome: (v: string) => void;
   onBack: () => void;
   onNext: () => void;
+  t: Translations;
 }) {
   return (
     <div>
       <h2 className="mb-1 font-display text-display font-semibold text-text">
-        Kwota wypłaty
+        {t.onboarding.income.title}
       </h2>
       <p className="mb-6 text-sm text-muted">
-        Ile zazwyczaj dostajesz na rękę? Możesz zmienić przy każdym okresie.
+        {t.onboarding.income.subtitle}
       </p>
       <div className="mb-6 flex items-center gap-2">
         <input
@@ -384,9 +397,9 @@ function StepIncome({
           placeholder="0,00"
           className="w-40 rounded-lg border border-line bg-panel-2 px-3 py-2.5 text-right text-body-lg text-text focus:border-brass focus:outline-none"
         />
-        <span className="text-muted">zł</span>
+        <span className="text-muted">{t.common.zl}</span>
       </div>
-      <NavButtons onBack={onBack} onNext={onNext} />
+      <NavButtons onBack={onBack} onNext={onNext} t={t} />
     </div>
   );
 }
@@ -398,11 +411,13 @@ function StepFixedExpenses({
   setFixedDefs,
   onBack,
   onNext,
+  t,
 }: {
   fixedDefs: EditableFixedDef[];
   setFixedDefs: (defs: EditableFixedDef[]) => void;
   onBack: () => void;
   onNext: () => void;
+  t: Translations;
 }) {
   const [addingNew, setAddingNew] = useState(false);
   const [newName, setNewName] = useState("");
@@ -441,17 +456,16 @@ function StepFixedExpenses({
   return (
     <div>
       <h2 className="mb-1 font-display text-display font-semibold text-text">
-        Wydatki stałe
+        {t.onboarding.fixed.title}
       </h2>
       <p className="mb-4 text-sm text-muted">
-        Dodaj swoje comiesięczne rachunki i zobowiązania - czynsz, raty,
-        subskrypcje. Kwoty możesz uzupełnić teraz lub później.
+        {t.onboarding.fixed.subtitle}
       </p>
 
       <div className="mb-4 max-h-[340px] space-y-1.5 overflow-y-auto">
         {fixedDefs.length === 0 && !addingNew && (
           <p className="py-4 text-center text-sm text-muted">
-            Brak wydatków stałych. Dodaj swoje poniżej.
+            {t.onboarding.fixed.empty}
           </p>
         )}
         {fixedDefs.map((def) => (
@@ -460,6 +474,7 @@ function StepFixedExpenses({
             def={def}
             onUpdate={(updates) => updateDef(def.tempId, updates)}
             onRemove={() => removeDef(def.tempId)}
+            t={t}
           />
         ))}
       </div>
@@ -473,7 +488,7 @@ function StepFixedExpenses({
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Nazwa wydatku"
+              placeholder={t.onboarding.fixed.expenseName}
               onKeyDown={(e) => {
                 if (e.key === "Enter") addDef();
                 if (e.key === "Escape") setAddingNew(false);
@@ -492,7 +507,7 @@ function StepFixedExpenses({
                 }}
                 className="w-24 rounded-lg border border-line bg-panel-2 px-2 py-2 text-right font-mono text-sm text-text focus:border-brass focus:outline-none"
               />
-              <span className="text-micro text-muted">zł</span>
+              <span className="text-micro text-muted">{t.common.zl}</span>
             </div>
           </div>
           <div className="flex gap-2">
@@ -500,14 +515,14 @@ function StepFixedExpenses({
               onClick={() => setAddingNew(false)}
               className="flex-1 rounded-lg border border-line py-2 text-micro text-muted hover:text-text"
             >
-              Anuluj
+              {t.common.cancel}
             </button>
             <button
               onClick={addDef}
               disabled={!newName.trim()}
               className="flex-1 rounded-lg bg-brass py-2 text-micro font-medium text-white disabled:opacity-40"
             >
-              Dodaj
+              {t.common.add}
             </button>
           </div>
         </div>
@@ -516,11 +531,11 @@ function StepFixedExpenses({
           onClick={() => setAddingNew(true)}
           className="mb-4 w-full rounded-lg border border-dashed border-line py-2.5 text-sm text-muted transition-colors hover:border-brass hover:text-brass"
         >
-          + Dodaj wydatek stały
+          {t.onboarding.fixed.addFixed}
         </button>
       )}
 
-      <NavButtons onBack={onBack} onNext={onNext} />
+      <NavButtons onBack={onBack} onNext={onNext} t={t} />
     </div>
   );
 }
@@ -529,10 +544,12 @@ function FixedDefRow({
   def,
   onUpdate,
   onRemove,
+  t,
 }: {
   def: EditableFixedDef;
   onUpdate: (updates: Partial<EditableFixedDef>) => void;
   onRemove: () => void;
+  t: Translations;
 }) {
   const [editingAmount, setEditingAmount] = useState(false);
   const [amountValue, setAmountValue] = useState(
@@ -584,11 +601,11 @@ function FixedDefRow({
           <button
             onClick={() => setEditingAmount(true)}
             className="font-mono text-micro tabular-nums text-muted transition-colors hover:text-brass"
-            title="Kliknij, aby edytować kwotę"
+            title={t.onboarding.clickToEditAmount}
           >
             {def.defaultPlanned > 0
-              ? `${formatAmount(def.defaultPlanned)} zł`
-              : "- zł"}
+              ? `${formatAmount(def.defaultPlanned)} ${t.common.zl}`
+              : t.settings.noAmount}
           </button>
         )}
       </div>
@@ -596,7 +613,7 @@ function FixedDefRow({
       <button
         onClick={onRemove}
         className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-bad/10 hover:text-bad"
-        title="Usuń"
+        title={t.common.remove}
       >
         <svg
           width="14"
@@ -624,11 +641,13 @@ function StepEnvelopes({
   setEnvelopes,
   onBack,
   onNext,
+  t,
 }: {
   envelopes: EditableEnvelope[];
   setEnvelopes: (envs: EditableEnvelope[]) => void;
   onBack: () => void;
   onNext: () => void;
+  t: Translations;
 }) {
   const [addingNew, setAddingNew] = useState(false);
   const [newName, setNewName] = useState("");
@@ -671,11 +690,10 @@ function StepEnvelopes({
   return (
     <div>
       <h2 className="mb-1 font-display text-display font-semibold text-text">
-        Koperty
+        {t.onboarding.envelopes.title}
       </h2>
       <p className="mb-4 text-sm text-muted">
-        Koperty to Twoje cele oszczędnościowe. Przydzielaj im pieniądze co
-        miesiąc - wydatki z kopert nie obciążają dziennego limitu.
+        {t.onboarding.envelopes.subtitle}
       </p>
 
       <div className="mb-4 max-h-[340px] space-y-1.5 overflow-y-auto">
@@ -685,6 +703,7 @@ function StepEnvelopes({
             env={env}
             onUpdate={(updates) => updateEnvelope(env.tempId, updates)}
             onRemove={() => removeEnvelope(env.tempId)}
+            t={t}
           />
         ))}
       </div>
@@ -693,13 +712,13 @@ function StepEnvelopes({
       {addingNew ? (
         <div className="mb-4 rounded-lg border border-line bg-panel p-3">
           <div className="mb-3 flex gap-2">
-            <EmojiPickerButton emoji={newEmoji} onSelect={setNewEmoji} />
+            <EmojiPickerButton emoji={newEmoji} onSelect={setNewEmoji} t={t} />
             <input
               ref={newNameRef}
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Nazwa koperty"
+              placeholder={t.onboarding.envelopes.envelopeName}
               onKeyDown={(e) => {
                 if (e.key === "Enter") addEnvelope();
                 if (e.key === "Escape") setAddingNew(false);
@@ -718,7 +737,7 @@ function StepEnvelopes({
                 }}
                 className="w-20 rounded-lg border border-line bg-panel-2 px-2 py-2 text-right font-mono text-sm text-text focus:border-brass focus:outline-none"
               />
-              <span className="text-micro text-muted">zł/mies.</span>
+              <span className="text-micro text-muted">{t.common.zlMonth}</span>
             </div>
           </div>
           <div className="flex gap-2">
@@ -726,14 +745,14 @@ function StepEnvelopes({
               onClick={() => setAddingNew(false)}
               className="flex-1 rounded-lg border border-line py-2 text-micro text-muted hover:text-text"
             >
-              Anuluj
+              {t.common.cancel}
             </button>
             <button
               onClick={addEnvelope}
               disabled={!newName.trim()}
               className="flex-1 rounded-lg bg-brass py-2 text-micro font-medium text-white disabled:opacity-40"
             >
-              Dodaj
+              {t.common.add}
             </button>
           </div>
         </div>
@@ -742,11 +761,11 @@ function StepEnvelopes({
           onClick={() => setAddingNew(true)}
           className="mb-4 w-full rounded-lg border border-dashed border-line py-2.5 text-sm text-muted transition-colors hover:border-brass hover:text-brass"
         >
-          + Dodaj kopertę
+          {t.onboarding.envelopes.addEnvelope}
         </button>
       )}
 
-      <NavButtons onBack={onBack} onNext={onNext} />
+      <NavButtons onBack={onBack} onNext={onNext} t={t} />
     </div>
   );
 }
@@ -755,10 +774,12 @@ function EnvelopeRow({
   env,
   onUpdate,
   onRemove,
+  t,
 }: {
   env: EditableEnvelope;
   onUpdate: (updates: Partial<EditableEnvelope>) => void;
   onRemove: () => void;
+  t: Translations;
 }) {
   const [editingPlan, setEditingPlan] = useState(false);
   const [planValue, setPlanValue] = useState(
@@ -782,6 +803,7 @@ function EnvelopeRow({
       <EmojiPickerButton
         emoji={env.emoji}
         onSelect={(emoji) => onUpdate({ emoji })}
+        t={t}
       />
 
       <span className="min-w-0 flex-1 truncate text-sm text-text">
@@ -813,11 +835,11 @@ function EnvelopeRow({
           <button
             onClick={() => setEditingPlan(true)}
             className="font-mono text-micro tabular-nums text-muted transition-colors hover:text-brass"
-            title="Kliknij, aby edytować plan"
+            title={t.onboarding.clickToEditPlan}
           >
             {env.monthlyPlan > 0
-              ? `${formatAmount(env.monthlyPlan)} zł`
-              : "- zł"}
+              ? `${formatAmount(env.monthlyPlan)} ${t.common.zl}`
+              : t.settings.noAmount}
           </button>
         )}
       </div>
@@ -825,7 +847,7 @@ function EnvelopeRow({
       <button
         onClick={onRemove}
         className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-bad/10 hover:text-bad"
-        title="Usuń"
+        title={t.common.remove}
       >
         <svg
           width="14"
@@ -851,9 +873,11 @@ function EnvelopeRow({
 function EmojiPickerButton({
   emoji,
   onSelect,
+  t,
 }: {
   emoji: string;
   onSelect: (emoji: string) => void;
+  t: Translations;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -878,7 +902,7 @@ function EmojiPickerButton({
             ? "bg-brass/15 ring-1 ring-brass/40"
             : "bg-panel-2 hover:bg-line"
         }`}
-        title="Zmień ikonę"
+        title={t.onboarding.changeIcon}
       >
         {emoji}
       </button>
@@ -915,6 +939,7 @@ function StepSummary({
   envelopes,
   onBack,
   onNext,
+  t,
 }: {
   paydayDay: number;
   income: string;
@@ -922,6 +947,7 @@ function StepSummary({
   envelopes: EditableEnvelope[];
   onBack: () => void;
   onNext: () => void;
+  t: Translations;
 }) {
   const incomeGrosze = income
     ? Math.round(parseFloat(income.replace(",", ".")) * 100)
@@ -933,38 +959,38 @@ function StepSummary({
   return (
     <div>
       <h2 className="mb-1 font-display text-display font-semibold text-text">
-        Podsumowanie
+        {t.onboarding.summary.title}
       </h2>
       <p className="mb-5 text-sm text-muted">
-        Sprawdź, czy wszystko się zgadza, zanim zaczniemy.
+        {t.onboarding.summary.subtitle}
       </p>
 
       {/* Overview cards */}
       <div className="mb-4 grid grid-cols-2 gap-2">
         <div className="rounded-lg bg-panel px-3 py-2.5">
-          <p className="text-micro text-muted">Wypłata</p>
+          <p className="text-micro text-muted">{t.onboarding.summary.paycheck}</p>
           <p className="font-mono text-body font-medium tabular-nums text-text">
-            {incomeGrosze > 0 ? `${formatAmount(incomeGrosze)} zł` : "-"}
+            {incomeGrosze > 0 ? `${formatAmount(incomeGrosze)} ${t.common.zl}` : "-"}
           </p>
         </div>
         <div className="rounded-lg bg-panel px-3 py-2.5">
-          <p className="text-micro text-muted">Dzień wypłaty</p>
+          <p className="text-micro text-muted">{t.onboarding.summary.paydayDay}</p>
           <p className="text-body font-medium text-text">{paydayDay}.</p>
         </div>
         <div className="rounded-lg bg-panel px-3 py-2.5">
           <p className="text-micro text-muted">
-            Wydatki stałe ({fixedDefs.filter((d) => d.defaultPlanned > 0).length}/{fixedDefs.length})
+            {t.onboarding.summary.fixedExpenses} ({fixedDefs.filter((d) => d.defaultPlanned > 0).length}/{fixedDefs.length})
           </p>
           <p className="font-mono text-body font-medium tabular-nums text-text">
-            {formatAmount(totalFixed)} zł
+            {formatAmount(totalFixed)} {t.common.zl}
           </p>
         </div>
         <div className="rounded-lg bg-panel px-3 py-2.5">
           <p className="text-micro text-muted">
-            Plany kopert ({envelopes.filter((e) => e.monthlyPlan > 0).length}/{envelopes.length})
+            {t.onboarding.summary.envelopePlans} ({envelopes.filter((e) => e.monthlyPlan > 0).length}/{envelopes.length})
           </p>
           <p className="font-mono text-body font-medium tabular-nums text-text">
-            {formatAmount(totalEnvPlans)} zł
+            {formatAmount(totalEnvPlans)} {t.common.zl}
           </p>
         </div>
       </div>
@@ -972,17 +998,17 @@ function StepSummary({
       {/* Free funds indicator */}
       {incomeGrosze > 0 && (
         <div className="mb-4 rounded-lg border border-line bg-panel px-4 py-3 text-center">
-          <p className="text-micro text-muted">Wolne środki po odliczeniach</p>
+          <p className="text-micro text-muted">{t.onboarding.summary.freeFundsAfter}</p>
           <p
             className={`font-mono text-title font-semibold tabular-nums ${
               remaining >= 0 ? "text-good" : "text-bad"
             }`}
           >
-            {formatAmount(remaining)} zł
+            {formatAmount(remaining)} {t.common.zl}
           </p>
           {remaining < 0 && (
             <p className="mt-1 text-micro text-bad">
-              Wydatki przekraczają wypłatę - zmniejsz kwoty lub wróć i popraw.
+              {t.onboarding.summary.exceedsIncome}
             </p>
           )}
         </div>
@@ -991,7 +1017,7 @@ function StepSummary({
       {/* Lists */}
       <div className="mb-3">
         <h3 className="mb-1.5 text-micro font-medium uppercase tracking-wider text-muted">
-          Wydatki stałe ({fixedDefs.length})
+          {t.onboarding.summary.fixedExpenses} ({fixedDefs.length})
         </h3>
         <div className="space-y-0.5">
           {fixedDefs.map((d) => (
@@ -1002,7 +1028,7 @@ function StepSummary({
               <span className="text-text">{d.name}</span>
               <span className="font-mono text-micro tabular-nums text-muted">
                 {d.defaultPlanned > 0
-                  ? `${formatAmount(d.defaultPlanned)} zł`
+                  ? `${formatAmount(d.defaultPlanned)} ${t.common.zl}`
                   : "-"}
               </span>
             </div>
@@ -1012,7 +1038,7 @@ function StepSummary({
 
       <div className="mb-5">
         <h3 className="mb-1.5 text-micro font-medium uppercase tracking-wider text-muted">
-          Koperty ({envelopes.length})
+          {t.onboarding.envelopes.title} ({envelopes.length})
         </h3>
         <div className="space-y-0.5">
           {envelopes.map((e) => (
@@ -1025,7 +1051,7 @@ function StepSummary({
               </span>
               <span className="font-mono text-micro tabular-nums text-muted">
                 {e.monthlyPlan > 0
-                  ? `${formatAmount(e.monthlyPlan)} zł/mies.`
+                  ? `${formatAmount(e.monthlyPlan)} ${t.common.zlMonth}`
                   : "-"}
               </span>
             </div>
@@ -1033,7 +1059,7 @@ function StepSummary({
         </div>
       </div>
 
-      <NavButtons onBack={onBack} onNext={onNext} nextLabel="Dalej" />
+      <NavButtons onBack={onBack} onNext={onNext} t={t} />
     </div>
   );
 }
@@ -1051,6 +1077,7 @@ function StepPin({
   saving,
   onBack,
   onFinish,
+  t,
 }: {
   pin: string;
   setPin: (v: string) => void;
@@ -1062,21 +1089,21 @@ function StepPin({
   saving: boolean;
   onBack: () => void;
   onFinish: () => void;
+  t: Translations;
 }) {
   return (
     <div>
       <h2 className="mb-1 font-display text-display font-semibold text-text">
-        Blokada PIN
+        {t.onboarding.pin.title}
       </h2>
       <p className="mb-6 text-sm text-muted">
-        Ustaw 4-cyfrowy PIN, żeby nikt postronny nie zajrzał do Twojego
-        budżetu. Możesz to zrobić później.
+        {t.onboarding.pin.subtitle}
       </p>
 
       {!skipPin && (
         <div className="mb-4 space-y-3">
           <div>
-            <label className="mb-1 block text-sm text-muted">PIN</label>
+            <label className="mb-1 block text-sm text-muted">{t.onboarding.pin.pinLabel}</label>
             <input
               type="password"
               inputMode="numeric"
@@ -1091,7 +1118,7 @@ function StepPin({
           </div>
           <div>
             <label className="mb-1 block text-sm text-muted">
-              Powtórz PIN
+              {t.onboarding.pin.confirmPin}
             </label>
             <input
               type="password"
@@ -1121,7 +1148,7 @@ function StepPin({
           }}
           className="rounded border-line"
         />
-        Pomiń - ustawię PIN później
+        {t.onboarding.pin.skipPin}
       </label>
 
       {error && <p className="mb-4 text-sm text-bad">{error}</p>}
@@ -1131,14 +1158,14 @@ function StepPin({
           onClick={onBack}
           className="flex-1 rounded-lg border border-line py-2.5 text-sm text-muted hover:text-text"
         >
-          Wstecz
+          {t.common.back}
         </button>
         <button
           onClick={onFinish}
           disabled={saving}
           className="flex-1 rounded-lg bg-brass py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {saving ? "Zapisywanie…" : "Rozpocznij 🚀"}
+          {saving ? t.common.saving : t.onboarding.pin.finish}
         </button>
       </div>
     </div>
@@ -1150,11 +1177,13 @@ function StepPin({
 function NavButtons({
   onBack,
   onNext,
-  nextLabel = "Dalej",
+  nextLabel,
+  t,
 }: {
   onBack: () => void;
   onNext: () => void;
   nextLabel?: string;
+  t: Translations;
 }) {
   return (
     <div className="flex gap-3">
@@ -1162,13 +1191,13 @@ function NavButtons({
         onClick={onBack}
         className="flex-1 rounded-lg border border-line py-2.5 text-sm text-muted hover:text-text"
       >
-        Wstecz
+        {t.common.back}
       </button>
       <button
         onClick={onNext}
         className="flex-1 rounded-lg bg-brass py-2.5 text-sm font-medium text-white"
       >
-        {nextLabel}
+        {nextLabel ?? t.common.next}
       </button>
     </div>
   );

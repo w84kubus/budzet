@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { formatAmount } from "@/domain/money";
 import { calculateCategoryHistory } from "@/domain/statistics";
+import { useTranslation } from "@/lib/i18n";
 import type {
   Period,
   Transaction,
@@ -69,6 +70,7 @@ export function CategoriesTab({
   envelopes,
   currentPeriodId,
 }: Props) {
+  const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -96,7 +98,7 @@ export function CategoriesTab({
     return (
       <div className="rounded-xl bg-panel p-8 text-center">
         <p className="text-sm text-muted">
-          Brak danych o wydatkach w tym okresie.
+          {t.stats.noData}
         </p>
       </div>
     );
@@ -105,7 +107,9 @@ export function CategoriesTab({
   // Top chart data - top 8 categories
   const top8 = categoryHistory.slice(0, 8);
   const chartData = top8.map((cat) => ({
-    name: cat.emoji + " " + (cat.name.length > 10 ? cat.name.substring(0, 10) + "…" : cat.name),
+    name: cat.emoji + " " + ((t.categories[cat.id] ?? cat.name).length > 10
+      ? (t.categories[cat.id] ?? cat.name).substring(0, 10) + "…"
+      : (t.categories[cat.id] ?? cat.name)),
     value: cat.currentAmount,
   }));
 
@@ -126,7 +130,7 @@ export function CategoriesTab({
       {mounted && chartData.length > 0 && (
         <div className="rounded-xl bg-panel p-4">
           <h3 className="mb-3 text-caption font-medium uppercase tracking-wider text-muted">
-            Ranking kategorii
+            {t.stats.categoryRanking}
           </h3>
           <div style={{ height: Math.max(180, chartData.length * 44) }} className="w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -160,8 +164,8 @@ export function CategoriesTab({
                   }}
                   labelStyle={{ color: "var(--color-muted)", fontSize: 11 }}
                   formatter={(value) => [
-                    `${formatAmount(Number(value ?? 0))} zł`,
-                    "Wydano",
+                    `${formatAmount(Number(value ?? 0))} ${t.common.zl}`,
+                    t.stats.tooltipSpent,
                   ]}
                   cursor={{ fill: "var(--color-line)", opacity: 0.3 }}
                 />
@@ -180,7 +184,7 @@ export function CategoriesTab({
       {/* Full category list with sparklines */}
       <div className="rounded-xl bg-panel p-4">
         <h3 className="mb-3 text-caption font-medium uppercase tracking-wider text-muted">
-          Wszystkie kategorie
+          {t.stats.allCategories}
         </h3>
         <div className="space-y-2">
           {categoryHistory.map((cat) => (
@@ -190,7 +194,7 @@ export function CategoriesTab({
             >
               <span className="text-body">{cat.emoji}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-caption text-text">{cat.name}</p>
+                <p className="truncate text-caption text-text">{t.categories[cat.id] ?? cat.name}</p>
                 {cat.changePercent !== null && (
                   <p
                     className={`text-micro ${
@@ -202,7 +206,7 @@ export function CategoriesTab({
                     }`}
                   >
                     {cat.changePercent > 0 ? "+" : ""}
-                    {cat.changePercent}% vs poprzedni
+                    {cat.changePercent}{t.stats.vsPrevious}
                   </p>
                 )}
               </div>
@@ -215,7 +219,7 @@ export function CategoriesTab({
                 }
               />
               <span className="font-mono text-caption tabular-nums text-text">
-                {formatAmount(cat.currentAmount)} zł
+                {formatAmount(cat.currentAmount)} {t.common.zl}
               </span>
             </div>
           ))}
@@ -228,7 +232,7 @@ export function CategoriesTab({
           {increased.length > 0 && (
             <div className="rounded-xl border border-bad/15 bg-bad/5 p-4">
               <h4 className="mb-2 text-micro font-medium uppercase tracking-wider text-bad">
-                📈 Najbardziej wzrosło
+                {t.stats.mostIncreased}
               </h4>
               <div className="space-y-1.5">
                 {increased.map((cat) => (
@@ -237,7 +241,7 @@ export function CategoriesTab({
                     className="flex items-baseline justify-between"
                   >
                     <span className="text-caption text-text">
-                      {cat.emoji} {cat.name}
+                      {cat.emoji} {t.categories[cat.id] ?? cat.name}
                     </span>
                     <span className="font-mono text-micro tabular-nums text-bad">
                       +{cat.changePercent}%
@@ -250,7 +254,7 @@ export function CategoriesTab({
           {decreased.length > 0 && (
             <div className="rounded-xl border border-good/15 bg-good/5 p-4">
               <h4 className="mb-2 text-micro font-medium uppercase tracking-wider text-good">
-                📉 Najbardziej spadło
+                {t.stats.mostDecreased}
               </h4>
               <div className="space-y-1.5">
                 {decreased.map((cat) => (
@@ -259,7 +263,7 @@ export function CategoriesTab({
                     className="flex items-baseline justify-between"
                   >
                     <span className="text-caption text-text">
-                      {cat.emoji} {cat.name}
+                      {cat.emoji} {t.categories[cat.id] ?? cat.name}
                     </span>
                     <span className="font-mono text-micro tabular-nums text-good">
                       {cat.changePercent}%

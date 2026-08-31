@@ -7,6 +7,7 @@ import {
 } from "@/domain/calculations";
 import { EnvelopeCard } from "@/components/envelopes/EnvelopeCard";
 import { Button } from "@/components/ui";
+import { useTranslation } from "@/lib/i18n";
 import type {
   Period,
   Transaction,
@@ -47,6 +48,8 @@ export function EnvelopesView({
   onExpandEnvelope,
   onCoverOverdraft,
 }: Props) {
+  const { t } = useTranslation();
+
   if (!activePeriod || !settings) return null;
 
   const active = envelopes.filter((e) => !e.archived);
@@ -74,25 +77,25 @@ export function EnvelopesView({
     <div className="mx-auto max-w-[960px] px-4 md:px-8">
       <div className="safe-top pt-2 pb-4">
         <h1 className="font-display text-title font-semibold text-text">
-          Koperty
+          {t.envelopes.title}
         </h1>
       </div>
 
       {/* Total savings */}
       <div className="mb-4 rounded-xl bg-panel p-4">
         <div className="flex items-baseline justify-between">
-          <span className="text-caption text-muted">Suma kopert</span>
+          <span className="text-caption text-muted">{t.envelopes.totalSavings}</span>
           <span className="font-mono text-title font-semibold tabular-nums text-text">
             {formatAmount(totalSavings)}{" "}
-            <span className="text-sm text-muted">zł</span>
+            <span className="text-sm text-muted">{t.common.zl}</span>
           </span>
         </div>
         <div className="mt-2 flex items-baseline justify-between text-micro">
           <span className="text-muted">
-            Na koncie oszczędnościowym powinno być:
+            {t.envelopes.expectedSavings}
           </span>
           <span className="font-mono tabular-nums text-muted">
-            {formatAmount(acctBalances.expectedSavings)} zł
+            {formatAmount(acctBalances.expectedSavings)} {t.common.zl}
           </span>
         </div>
       </div>
@@ -105,13 +108,13 @@ export function EnvelopesView({
           size="sm"
           fullWidth
         >
-          Rozdysponuj
+          {t.dashboard.distribute}
         </Button>
         <Button variant="secondary" size="sm" fullWidth onClick={onWithdrawal}>
-          Wyjmij z koperty
+          {t.sheets.withdrawal.title}
         </Button>
         <Button variant="ghost" size="sm" fullWidth onClick={onClosePeriod}>
-          Mam wypłatę
+          {t.dashboard.newPayday}
         </Button>
       </div>
 
@@ -119,12 +122,12 @@ export function EnvelopesView({
       <div className="space-y-3 pb-24 md:pb-4">
         {sorted.length === 0 ? (
           <div className="rounded-xl bg-panel p-6 text-center">
-            <p className="text-sm text-muted">Brak kopert.</p>
+            <p className="text-sm text-muted">{t.envelopes.empty}</p>
             <button
               onClick={onAddEnvelope}
               className="mt-2 text-caption font-medium text-brass"
             >
-              Dodaj pierwszą
+              {t.envelopes.addFirst}
             </button>
           </div>
         ) : (

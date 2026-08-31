@@ -6,6 +6,7 @@ import { calculateEnvelopeBalance } from "@/domain/calculations";
 import { Button } from "@/components/ui/Button";
 import { AmountInput } from "@/components/ui/AmountInput";
 import type { Envelope, Transaction } from "@/domain/types";
+import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -36,6 +37,7 @@ export function EnvelopeTransferSheet({
   onClose,
   onSave,
 }: Props) {
+  const { t } = useTranslation();
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
 
@@ -86,23 +88,23 @@ export function EnvelopeTransferSheet({
 
         <div className="px-5 pb-5">
           <h2 className="mb-1 font-display text-body-lg font-semibold text-text">
-            Pokryj przekroczenie
+            {t.sheets.transfer.coverTitle}
           </h2>
           <p className="mb-4 text-caption text-muted">
-            {targetEnvelope.emoji} {targetEnvelope.name} - przekroczone o{" "}
+            {targetEnvelope.emoji} {targetEnvelope.name} - {t.sheets.transfer.overdraftBy}{" "}
             <span className="font-mono text-bad">
-              {formatAmount(suggestedAmount)} zł
+              {formatAmount(suggestedAmount)} {t.common.zl}
             </span>
           </p>
 
           {/* Source picker */}
           <div className="mb-4">
             <label className="mb-1.5 block text-caption font-medium text-muted">
-              Pokryj z koperty
+              {t.sheets.transfer.coverFrom}
             </label>
             {sourceCandidates.length === 0 ? (
               <p className="rounded-lg bg-panel-2 p-4 text-center text-caption text-muted">
-                Brak kopert z dodatnim saldem.
+                {t.sheets.transfer.noSource}
               </p>
             ) : (
               <div className="space-y-1.5">
@@ -127,7 +129,7 @@ export function EnvelopeTransferSheet({
                         {env.name}
                       </span>
                       <span className="font-mono text-caption tabular-nums text-good">
-                        {formatAmount(balance)} zł
+                        {formatAmount(balance)} {t.common.zl}
                       </span>
                     </button>
                   );
@@ -139,14 +141,14 @@ export function EnvelopeTransferSheet({
           {/* Amount */}
           <div className="mb-3">
             <AmountInput
-              label="Kwota"
+              label={t.sheets.transfer.amount}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0,00"
               className="text-right text-body-lg"
               error={
                 sourceId && grosze > sourceBalance
-                  ? `Przekracza saldo źródła (${formatAmount(sourceBalance)} zł)`
+                  ? `${t.sheets.transfer.exceedsSource} (${formatAmount(sourceBalance)} ${t.common.zl})`
                   : undefined
               }
             />
@@ -154,10 +156,10 @@ export function EnvelopeTransferSheet({
 
           <div className="mt-5 flex gap-3">
             <Button variant="secondary" fullWidth onClick={onClose}>
-              Anuluj
+              {t.common.cancel}
             </Button>
             <Button fullWidth onClick={handleSave} disabled={!canSave}>
-              Przenieś
+              {t.sheets.transfer.submit}
             </Button>
           </div>
         </div>
